@@ -1,21 +1,19 @@
 import 'dart:ui';
 
-import 'package:game_engine/game_engine.dart';
-
-/// Colours for one theme (ADR-0002). Paints are built once per palette so
-/// components never allocate them while rendering.
+/// Colours for one theme (ADR-0002, ADR-0007). Paints are built once per
+/// palette so components never allocate them while rendering.
+///
+/// Arrows share one ink colour: on dense boards many hues turn to noise,
+/// while one ink reads as a single tangled picture to untie.
 class BoardPalette {
   BoardPalette({
-    required this.background,
-    required Color panel,
-    required Color slot,
+    required this.ink,
+    required Color dot,
     required Color wall,
     required Color wallLine,
     required Color hint,
     required Color error,
-    required Map<Direction, Color> arrows,
-  }) : panelPaint = Paint()..color = panel,
-       slotPaint = Paint()..color = slot,
+  }) : dotPaint = Paint()..color = dot,
        wallPaint = Paint()..color = wall,
        wallLinePaint = Paint()
          ..color = wallLine
@@ -28,53 +26,38 @@ class BoardPalette {
          ..strokeJoin = StrokeJoin.round,
        errorColor = error,
        errorPaint = Paint()
-         ..color = error.withValues(alpha: 0.85)
+         ..color = error
          ..style = PaintingStyle.stroke
          ..strokeCap = StrokeCap.round
-         ..strokeJoin = StrokeJoin.round,
-       arrowColors = Map.unmodifiable(arrows);
+         ..strokeJoin = StrokeJoin.round;
 
-  /// Deep navy with bright, distinct hues per direction.
+  /// Soft white ink over the night gradient.
   factory BoardPalette.dark() => BoardPalette(
-    background: const Color(0xFF0F1626),
-    panel: const Color(0xFF172238),
-    slot: const Color(0xFF2C3D5E),
-    wall: const Color(0xFF3A4660),
-    wallLine: const Color(0xFF55637F),
-    hint: const Color(0xFFFFF176),
-    error: const Color(0xFFFF5252),
-    arrows: const {
-      Direction.up: Color(0xFF4DD0E1),
-      Direction.right: Color(0xFFFFB74D),
-      Direction.down: Color(0xFFB39DDB),
-      Direction.left: Color(0xFF81C784),
-    },
+    ink: const Color(0xFFF2F5FF),
+    dot: const Color(0x40C9D6FF),
+    wall: const Color(0xFF3B3F7A),
+    wallLine: const Color(0xFF5C61A8),
+    hint: const Color(0xCCFFC83D),
+    error: const Color(0xFFFF5A6E),
   );
 
-  /// Paper white with deeper hues so arrows keep contrast.
+  /// Deep navy ink over the pale sky gradient.
   factory BoardPalette.light() => BoardPalette(
-    background: const Color(0xFFF4F1EA),
-    panel: const Color(0xFFFFFFFF),
-    slot: const Color(0xFFD6CFC0),
-    wall: const Color(0xFF5B6170),
-    wallLine: const Color(0xFF7D8392),
-    hint: const Color(0xFFF9A825),
-    error: const Color(0xFFD32F2F),
-    arrows: const {
-      Direction.up: Color(0xFF00838F),
-      Direction.right: Color(0xFFEF6C00),
-      Direction.down: Color(0xFF6A4FB3),
-      Direction.left: Color(0xFF2E7D32),
-    },
+    ink: const Color(0xFF22315C),
+    dot: const Color(0x4022315C),
+    wall: const Color(0xFF8C97B8),
+    wallLine: const Color(0xFFB4BED8),
+    hint: const Color(0xCCFFB300),
+    error: const Color(0xFFE53950),
   );
 
-  final Color background;
-  final Paint panelPaint;
-  final Paint slotPaint;
+  /// The board sits on the Flutter background gradient.
+  final Color background = const Color(0x00000000);
+  final Color ink;
+  final Paint dotPaint;
   final Paint wallPaint;
   final Paint wallLinePaint;
   final Color errorColor;
   final Paint hintPaint;
   final Paint errorPaint;
-  final Map<Direction, Color> arrowColors;
 }

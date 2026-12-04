@@ -14,6 +14,10 @@ import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
+import 'package:arrow_mind/widgets/game_ui/game_background.dart';
+import 'package:arrow_mind/widgets/game_ui/game_button.dart';
+import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
+import 'package:arrow_mind/widgets/game_ui/game_panel.dart';
 import 'package:flame/game.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game_engine/game_engine.dart';
@@ -233,21 +237,28 @@ class _GameViewState extends State<GameView> {
     }
     final watch = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Out of hints'),
-        content: const Text(
-          'Watch a short ad for a free hint? '
-          'You can also win levels to earn coins.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('No thanks'),
+      builder: (context) => GamePanel(
+        title: 'Out of hints',
+        ribbon: GameColors.goldEdge,
+        children: [
+          const Text(
+            'Watch a short ad for a free hint? '
+            'You can also win levels to earn coins.',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          FilledButton(
+          const SizedBox(height: 20),
+          GameButton(
             key: const Key('hint_watch_ad'),
+            icon: Icons.ondemand_video_rounded,
+            kind: GameButtonKind.gold,
+            label: 'Watch ad',
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Watch ad'),
+          ),
+          const SizedBox(height: 12),
+          GameButton(
+            label: 'No thanks',
+            kind: GameButtonKind.neutral,
+            onPressed: () => Navigator.of(context).pop(false),
           ),
         ],
       ),
@@ -298,8 +309,12 @@ class _GameViewState extends State<GameView> {
         ),
       ],
       child: Scaffold(
+        backgroundColor: GameColors.background(context).last,
         body: Stack(
           children: [
+            // The board draws on a transparent Flame background over the
+            // shared gradient (ADR-0007).
+            const Positioned.fill(child: GameBackground(child: SizedBox())),
             Positioned.fill(child: GameWidget(game: _gameFor(context))),
             SafeArea(
               child: MediaQuery.withClampedTextScaling(

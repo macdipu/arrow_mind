@@ -9,6 +9,9 @@ import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/widgets/arrow_mind_logo.dart';
+import 'package:arrow_mind/widgets/game_ui/game_background.dart';
+import 'package:arrow_mind/widgets/game_ui/game_button.dart';
+import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,33 +80,61 @@ class _SplashPageState extends State<SplashPage> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final ink = GameColors.onSurface(context);
     return Scaffold(
-      // Shrinks with very large system text on small phones.
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const ArrowMindLogo(size: 120),
-                const SizedBox(height: 24),
-                Text(AppInfo.name, style: text.displaySmall),
-                const SizedBox(height: 8),
-                Text(AppInfo.tagline, style: text.titleMedium),
-                const SizedBox(height: 32),
-                if (_error == null)
-                  const SizedBox.square(
-                    dimension: 28,
-                    child: CircularProgressIndicator(strokeWidth: 3),
-                  )
-                else ...[
-                  const Text('Could not load the levels.'),
-                  TextButton(onPressed: _boot, child: const Text('Try again')),
+      backgroundColor: GameColors.background(context).last,
+      body: GameBackground(
+        // Shrinks with very large system text on small phones.
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const ArrowMindLogo(size: 130),
+                  const SizedBox(height: 24),
+                  Text(
+                    AppInfo.name,
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: 44,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    AppInfo.tagline,
+                    style: TextStyle(
+                      color: ink.withValues(alpha: 0.75),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  if (_error == null)
+                    const SizedBox.square(
+                      dimension: 28,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        color: GameColors.teal,
+                      ),
+                    )
+                  else ...[
+                    Text(
+                      'Could not load the levels.',
+                      style: TextStyle(color: ink),
+                    ),
+                    const SizedBox(height: 12),
+                    GameButton(
+                      label: 'Try again',
+                      onPressed: () => unawaited(_boot()),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

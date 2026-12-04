@@ -14,30 +14,34 @@ enum Difficulty {
   easy(
     rows: [5, 5],
     cols: [5, 5],
-    arrows: [5, 8],
-    length: [1, 3],
-    walls: [0, 1],
+    arrows: [4, 6],
+    length: [2, 4],
+    walls: [0, 0],
+    fill: 0.8,
   ),
   medium(
-    rows: [6, 6],
-    cols: [6, 7],
-    arrows: [8, 12],
-    length: [2, 4],
-    walls: [0, 2],
+    rows: [6, 7],
+    cols: [6, 6],
+    arrows: [6, 9],
+    length: [2, 6],
+    walls: [0, 1],
+    fill: 0.9,
   ),
   hard(
-    rows: [7, 8],
-    cols: [7, 7],
-    arrows: [11, 16],
-    length: [2, 5],
-    walls: [1, 3],
+    rows: [8, 8],
+    cols: [7, 8],
+    arrows: [8, 12],
+    length: [3, 8],
+    walls: [0, 2],
+    fill: 0.95,
   ),
   expert(
-    rows: [9, 10],
+    rows: [10, 10],
     cols: [8, 8],
-    arrows: [15, 22],
-    length: [2, 6],
-    walls: [2, 4],
+    arrows: [10, 14],
+    length: [3, 10],
+    walls: [0, 2],
+    fill: 1,
   );
 
   const Difficulty({
@@ -46,6 +50,7 @@ enum Difficulty {
     required this.arrows,
     required this.length,
     required this.walls,
+    this.fill = 0,
   });
 
   /// Inclusive `[min, max]` ranges.
@@ -56,6 +61,9 @@ enum Difficulty {
   /// Cells per arrow (ADR-0006).
   final List<int> length;
   final List<int> walls;
+
+  /// Share of open cells the generator tries to cover with arrows.
+  final double fill;
 
   static Difficulty fromName(String name) =>
       values.firstWhere((d) => d.name == name, orElse: () => medium);

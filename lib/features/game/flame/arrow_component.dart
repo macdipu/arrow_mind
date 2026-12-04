@@ -7,9 +7,8 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:game_engine/game_engine.dart';
 
-/// One arrow: a thick line through its cells with a head at the front
-/// (ADR-0006). Renders state and reports taps; it never decides whether a
-/// move is legal (ADR-0001).
+/// front (ADR-0006, ADR-0007). Renders state and reports taps; it never
+/// decides whether a move is legal (ADR-0001).
 ///
 /// The component covers the whole board so the body can slide along its
 /// own track: everything is drawn from [_offset], the distance in tiles
@@ -22,7 +21,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
   }) : _xs = Float64List(arrow.length),
        _ys = Float64List(arrow.length),
        _cells = arrow.cells.toSet(),
-       _color = palette.arrowColors[arrow.direction]! {
+       _color = palette.ink {
     final cells = arrow.cells;
     for (var i = 0; i < cells.length; i++) {
       _xs[i] = cells[i].col + 0.5;
@@ -38,10 +37,10 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
 
   static const _flashTime = 0.35;
   static const _popTime = 0.18;
-  static const _width = 0.3;
+  static const _width = 0.13;
 
   /// How far a one-cell arrow's tail sticks out behind its head.
-  static const _stub = 0.32;
+  static const _stub = 0.36;
 
   final Float64List _xs;
   final Float64List _ys;
@@ -100,12 +99,12 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
     _tile = tile;
     _head
       ..reset()
-      ..moveTo(0, -tile * 0.4)
-      ..lineTo(tile * 0.3, tile * 0.02)
-      ..lineTo(-tile * 0.3, tile * 0.02)
+      ..moveTo(0, -tile * 0.3)
+      ..lineTo(tile * 0.2, tile * 0.02)
+      ..lineTo(-tile * 0.2, tile * 0.02)
       ..close();
-    palette.hintPaint.strokeWidth = tile * (_width + 0.2);
-    palette.errorPaint.strokeWidth = tile * _width;
+    palette.hintPaint.strokeWidth = tile * (_width + 0.22);
+    palette.errorPaint.strokeWidth = tile * (_width + 0.04);
   }
 
   @override

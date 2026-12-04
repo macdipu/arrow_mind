@@ -36,13 +36,15 @@ Undo puts back the last removed arrow. It does not refund lives (a mistake is no
 - Daily challenge: generated on device from the date seed (same puzzle for everyone that day), medium band.
 
 ## Difficulty bands
-| Band | Board (rows x cols) | Arrows | Cells per arrow |
-|---|---|---|---|
-| Beginner | 3x3 to 4x4 | 3-6 | 1-2 |
-| Easy | 5x5 | 5-8 | 1-3 |
-| Medium | 6x6 to 6x7 | 8-12 | 2-4 |
-| Hard | 7x7 to 8x7 | 11-16 | 2-5 |
-| Expert | 9x8 to 10x8 | 15-22 | 2-6 |
+| Band | Board (rows x cols) | Seed arrows | Cells per arrow | Cells filled |
+|---|---|---|---|---|
+| Beginner | 3x3 to 4x4 | 3-6 | 1-2 | as placed |
+| Easy | 5x5 | 4-6 | 2-4 | 80% |
+| Medium | 6x6 to 7x6 | 6-9 | 2-6 | 90% |
+| Hard | 8x7 to 8x8 | 8-12 | 3-8 | 95% |
+| Expert | 10x8 | 10-14 | 3-10 | 100% |
+
+Boards are dense: after the seed arrows are placed, the generator grows tails and seeds new arrows into empty cells until the fill target is met, keeping each change only if the board stays solvable. Final arrow counts are higher than the seed count.
 
 Within a band, the solver's layer count (how many waves of removals the board needs) orders the levels.
 

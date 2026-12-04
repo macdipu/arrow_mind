@@ -4,6 +4,7 @@ import 'package:game_engine/src/cell.dart';
 import 'package:game_engine/src/difficulty.dart';
 import 'package:game_engine/src/direction.dart';
 import 'package:game_engine/src/seeded_random.dart';
+import 'package:game_engine/src/solver.dart';
 
 /// Shape of one generated board.
 class GeneratorConfig {
@@ -15,6 +16,7 @@ class GeneratorConfig {
     this.maxLength = 1,
     this.walls = 0,
     this.blockBias = 0.75,
+    this.fill = 0,
   });
 
   /// Random size inside [band]'s ranges.
@@ -27,6 +29,7 @@ class GeneratorConfig {
       minLength: band.length[0],
       maxLength: band.length[1],
       walls: inRange(band.walls),
+      fill: band.fill,
     );
   }
 
@@ -43,6 +46,11 @@ class GeneratorConfig {
   /// Chance (0..1) of choosing a placement that blocks the most existing
   /// arrows instead of a random one. Higher gives deeper puzzles.
   final double blockBias;
+
+  /// Share of open cells to cover (0..1). After the [arrows] are placed,
+  /// tails grow and new arrows seed into empty cells until this is met or
+  /// nothing more fits. Dense boards read as one tangled picture.
+  final double fill;
 }
 
 /// Builds solvable boards by placing arrows in reverse removal order: each
@@ -74,7 +82,86 @@ class LevelGenerator {
       if (arrow == null) break;
       board = board.withArrow(arrow);
     }
+    if (config.fill > 0) board = _fill(board, cells, config);
     return board.renumbered();
+  }
+
+  /// Covers empty cells until [GeneratorConfig.fill] is met: first by
+  /// growing a neighbour's tail into the cell, else by seeding a new arrow
+  /// there. Each change is kept only if the board stays solvable, which
+  /// also keeps the solver's greedy order valid (ADR-0006).
+  Board _fill(Board board, List<Cell> cells, GeneratorConfig config) {
+    final open = cells.length - config.walls;
+    final target = (open * config.fill).ceil();
+    var covered = board.arrows.values.fold(0, (n, a) => n + a.length);
+    var nextId = board.arrows.keys.fold(0, (m, id) => id >= m ? id + 1 : m);
+    var progress = true;
+    while (covered < target && progress) {
+      progress = false;
+      for (final e in cells) {
+        if (covered >= target) break;
+        if (board.isOccupied(e) || board.walls.contains(e)) continue;
+        final grown = _growInto(board, e, config.maxLength);
+        if (grown != null) {
+          board = grown;
+          covered++;
+          progress = true;
+          continue;
+        }
+        final seeded = _seed(board, e, nextId, config);
+        if (seeded != null) {
+          covered += seeded.arrows[nextId]!.length;
+          board = seeded;
+          nextId++;
+          progress = true;
+        }
+      }
+    }
+    return board;
+  }
+
+  /// Extends the arrow whose tail end touches [e] so it also covers [e].
+  Board? _growInto(Board board, Cell e, int maxLength) {
+    final dirs = Direction.values.toList();
+    _rng.shuffle(dirs);
+    for (final d in dirs) {
+      final id = board.arrowAt(e.step(d));
+      if (id == null) continue;
+      final a = board.arrows[id]!;
+      if (a.cells.first != e.step(d) || a.length >= maxLength) continue;
+      if (a.isAhead(e)) continue;
+      // A one-cell arrow can only grow straight behind its head.
+      if (a.length == 1 && e != a.cell.step(a.direction.opposite)) continue;
+      final next = board
+          .withoutArrow(id)
+          .withArrow(
+            Arrow(
+              id: id,
+              cell: a.cell,
+              direction: a.direction,
+              tail: [e, ...a.tail],
+            ),
+          );
+      if (Solver.isSolvable(next)) return next;
+    }
+    return null;
+  }
+
+  /// A new arrow with its head on [e], in any direction that keeps the
+  /// board solvable.
+  Board? _seed(Board board, Cell e, int id, GeneratorConfig config) {
+    final dirs = Direction.values.toList();
+    _rng.shuffle(dirs);
+    for (final d in dirs) {
+      final want =
+          config.minLength +
+          _rng.nextInt(config.maxLength - config.minLength + 1);
+      final arrow = _grow(board, id, e, d, want);
+      if (arrow == null) continue;
+      final next = board.withArrow(arrow);
+      if (Solver.isSolvable(next)) return next;
+    }
+    return null;
   }
 
   /// Picks one placement for arrow [id], or null when nothing fits with

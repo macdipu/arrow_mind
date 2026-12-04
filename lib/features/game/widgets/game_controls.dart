@@ -2,6 +2,8 @@ import 'package:arrow_mind/data/models/player_progress.dart';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/widgets/hud_metrics.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
+import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
+import 'package:arrow_mind/widgets/game_ui/round_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +34,8 @@ class GameControls extends StatelessWidget {
                 metrics: metrics,
                 key: const Key('game_undo'),
                 icon: Icons.undo_rounded,
-                label: undosLeft < 0 ? 'Undo' : 'Undo ($undosLeft)',
+                label: 'Undo',
+                badge: undosLeft < 0 ? null : '$undosLeft',
                 onPressed: state.canUndo
                     ? () => context.read<GameBloc>().add(const UndoRequested())
                     : null,
@@ -51,7 +54,9 @@ class GameControls extends StatelessWidget {
                 metrics: metrics,
                 key: const Key('game_hint'),
                 icon: Icons.lightbulb_rounded,
-                label: _hintLabel(progress),
+                label: 'Hint',
+                accent: GameColors.goldEdge,
+                badge: _hintBadge(progress),
                 onPressed: state.canHint ? onHint : null,
               ),
             ],
@@ -61,8 +66,8 @@ class GameControls extends StatelessWidget {
     );
   }
 
-  static String _hintLabel(PlayerProgress p) =>
-      p.freeHints > 0 ? 'Hint (${p.freeHints})' : 'Hint ${Rewards.hintCost}c';
+  static String _hintBadge(PlayerProgress p) =>
+      p.freeHints > 0 ? '${p.freeHints}' : '${Rewards.hintCost}c';
 }
 
 class _ControlButton extends StatelessWidget {
@@ -71,12 +76,16 @@ class _ControlButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.badge,
+    this.accent,
     super.key,
   });
 
   final HudMetrics metrics;
   final IconData icon;
   final String label;
+  final String? badge;
+  final Color? accent;
   final VoidCallback? onPressed;
 
   // Each button gets a third of the row and shrinks to fit it, so long
@@ -88,14 +97,23 @@ class _ControlButton extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton.filledTonal(
-            iconSize: metrics.iconSize,
-            padding: EdgeInsets.all(metrics.buttonPadding),
-            icon: Icon(icon),
+          RoundButton(
+            icon: icon,
+            tooltip: label,
+            badge: badge,
+            accent: accent,
+            size: metrics.iconSize * 2,
             onPressed: onPressed,
           ),
           const SizedBox(height: 4),
-          Text(label, style: Theme.of(context).textTheme.labelLarge),
+          Text(
+            label,
+            style: TextStyle(
+              color: GameColors.onSurface(context),
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+            ),
+          ),
         ],
       ),
     ),

@@ -26,7 +26,6 @@ class BoardComponent extends PositionComponent
   final Map<int, ArrowComponent> _arrows = {};
   final List<WallComponent> _walls = [];
   final List<Offset> _dots = [];
-  RRect _panel = RRect.zero;
   double _tile = 0;
   int _attempt = -1;
   int _feedbackSerial = -1;
@@ -84,6 +83,7 @@ class BoardComponent extends PositionComponent
     for (final c in _arrows.values) {
       c.hinted = c.arrow.id == state.hintArrowId;
     }
+    _placeDots();
 
     final feedback = state.feedback;
     if (feedback != null && feedback.serial != _feedbackSerial) {
@@ -143,23 +143,7 @@ class BoardComponent extends PositionComponent
     size.setValues(board.cols * _tile, board.rows * _tile);
     position.setValues(0, (top - bottom) / 2);
 
-    final pad = _tile * 0.18;
-    _panel = RRect.fromLTRBR(
-      -pad,
-      -pad,
-      size.x + pad,
-      size.y + pad,
-      Radius.circular(_tile * 0.3),
-    );
-    // A quiet dot per cell: enough to count cells without competing with
-    // the arrows' lines.
-    _dots
-      ..clear()
-      ..addAll([
-        for (var r = 0; r < board.rows; r++)
-          for (var c = 0; c < board.cols; c++)
-            Offset((c + 0.5) * _tile, (r + 0.5) * _tile),
-      ]);
+    _placeDots();
 
     final walls = board.walls.toList();
     for (var i = 0; i < walls.length; i++) {
@@ -170,15 +154,29 @@ class BoardComponent extends PositionComponent
     }
   }
 
+  /// A quiet dot on each empty cell, so cleared space still shows the
+  /// grid. Rebuilt on state changes only, never per frame.
+  void _placeDots() {
+    final board = _board;
+    _dots.clear();
+    if (board == null || _tile <= 0) return;
+    for (var r = 0; r < board.rows; r++) {
+      for (var c = 0; c < board.cols; c++) {
+        final cell = Cell(r, c);
+        if (board.isOccupied(cell) || board.walls.contains(cell)) continue;
+        _dots.add(Offset((c + 0.5) * _tile, (r + 0.5) * _tile));
+      }
+    }
+  }
+
   Vector2 _center(Cell cell) =>
       Vector2((cell.col + 0.5) * _tile, (cell.row + 0.5) * _tile);
 
   @override
   void render(Canvas canvas) {
-    canvas.drawRRect(_panel, palette.panelPaint);
-    final r = _tile * 0.07;
+    final r = _tile * 0.06;
     for (final d in _dots) {
-      canvas.drawCircle(d, r, palette.slotPaint);
+      canvas.drawCircle(d, r, palette.dotPaint);
     }
   }
 }

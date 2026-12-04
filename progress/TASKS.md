@@ -11,6 +11,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - **M3 Rendering and gameplay** DONE (2026-12-04): GameBloc, Flame board and effects, HUD, pause, win/fail, haptics.
 - **M4 App UI and persistence** DONE (2026-12-04): splash, home, level select, settings, local saves; 37 app tests.
 - **T5.9 Long (snake) arrows** DONE (2026-12-05): ADR-0006; arrows are paths of cells, generator grows bodies, path level format, new renderer (line + head, slides along its track), long-arrow tutorial (level 4), pack v2 regenerated; verified on emulator.
+- **T5.10 Dense boards and game-style UI** DONE (2026-12-05): ADR-0007; generator fill pass (80-100% of cells), thin single-ink arrows, gradient backgrounds, GameButton/RoundButton/GamePanel/GameScreen on every screen; pack regenerated; verified on emulator.
 - **UI fixes from emulator pass** DONE (2026-12-05): logo directions, numbered locked tiles, Practice label, banner grows in smoothly, larger max tile.
 
 ---

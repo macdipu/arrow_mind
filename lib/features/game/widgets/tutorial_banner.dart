@@ -1,3 +1,4 @@
+import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One-line lesson for tutorial levels (BRD 4.2).
@@ -8,18 +9,23 @@ class TutorialBanner extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      height: height,
-      child: Card(
-        color: scheme.secondaryContainer,
-        margin: const EdgeInsets.symmetric(vertical: 6),
+  Widget build(BuildContext context) => SizedBox(
+    height: height,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: GameColors.gold,
+          borderRadius: BorderRadius.circular(16),
+          border: const Border(
+            bottom: BorderSide(color: GameColors.goldEdge, width: 4),
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
-              Icon(Icons.school_rounded, color: scheme.onSecondaryContainer),
+              const Icon(Icons.school_rounded, color: Color(0xFF4A3000)),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -27,13 +33,16 @@ class TutorialBanner extends StatelessWidget {
                   key: const Key('tutorial_text'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: scheme.onSecondaryContainer),
+                  style: const TextStyle(
+                    color: Color(0xFF4A3000),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

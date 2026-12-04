@@ -1,8 +1,10 @@
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
+import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
+import 'package:arrow_mind/widgets/game_ui/round_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Level title, lives and moves above the board (BRD 7.2).
+/// Pause, level title, moves and lives above the board (BRD 7.2).
 class GameTopBar extends StatelessWidget {
   const GameTopBar({
     required this.title,
@@ -12,12 +14,12 @@ class GameTopBar extends StatelessWidget {
   });
 
   final String title;
-  final double height;
   final VoidCallback onPause;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final ink = GameColors.onSurface(context);
     return BlocBuilder<GameBloc, GameState>(
       builder: (context, state) {
         final session = state.session;
@@ -27,10 +29,11 @@ class GameTopBar extends StatelessWidget {
           height: height,
           child: Row(
             children: [
-              IconButton.filledTonal(
+              RoundButton(
                 key: const Key('game_pause'),
                 tooltip: 'Pause',
-                icon: const Icon(Icons.pause_rounded),
+                icon: Icons.pause_rounded,
+                size: height * 0.72,
                 onPressed: onPause,
               ),
               const SizedBox(width: 12),
@@ -42,40 +45,74 @@ class GameTopBar extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: text.titleLarge),
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                       Text(
                         'Moves ${session.moves}',
                         key: const Key('game_moves'),
-                        style: text.bodyMedium,
+                        style: TextStyle(
+                          color: ink.withValues(alpha: 0.7),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
               if (rules.hasLives)
-                Row(
-                  key: const Key('game_lives'),
-                  children: [
-                    for (var i = 0; i < rules.maxLives; i++)
-                      Icon(
-                        i < session.lives
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        color: Colors.redAccent,
-                        size: 28,
-                      ),
-                  ],
+                Semantics(
+                  label: '${session.lives} of ${rules.maxLives} hearts left',
+                  child: Row(
+                    key: const Key('game_lives'),
+                    children: [
+                      for (var i = 0; i < rules.maxLives; i++)
+                        Icon(
+                          i < session.lives
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color: GameColors.coral,
+                          size: 28,
+                        ),
+                    ],
+                  ),
                 )
               else
-                const Tooltip(
+                Tooltip(
                   message: 'Practice: mistakes cost nothing',
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.all_inclusive_rounded, size: 24),
-                      SizedBox(width: 4),
-                      Text('Practice'),
-                    ],
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: GameColors.teal,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.all_inclusive_rounded,
+                          size: 20,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'Practice',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],

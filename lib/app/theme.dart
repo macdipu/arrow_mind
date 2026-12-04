@@ -1,31 +1,40 @@
+import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Material theme seeded from the board palette's teal so menus and board
-/// feel like one product (ADR-0002).
+/// Material theme behind the game widgets (ADR-0007): seeded from the
+/// brand teal, bold type, backgrounds matching the screen gradients.
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final scheme = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF26A69A),
+    seedColor: GameColors.teal,
     brightness: brightness,
+    primary: dark ? GameColors.teal : GameColors.tealEdge,
   );
-  return ThemeData(
-    colorScheme: scheme,
+  final base = ThemeData(colorScheme: scheme, brightness: brightness);
+  return base.copyWith(
     scaffoldBackgroundColor: dark
-        ? const Color(0xFF0F1626)
-        : const Color(0xFFF4F1EA),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: true,
+        ? GameColors.nightBottom
+        : GameColors.skyBottom,
+    textTheme: base.textTheme.apply(
+      bodyColor: dark ? Colors.white : GameColors.ink,
+      displayColor: dark ? Colors.white : GameColors.ink,
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(220, 56),
-        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Colors.white : null,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? GameColors.teal : null,
       ),
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(minimumSize: const Size(220, 52)),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: GameColors.ink,
+      contentTextStyle: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.w700,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
+    tooltipTheme: const TooltipThemeData(waitDuration: Duration(seconds: 1)),
   );
 }

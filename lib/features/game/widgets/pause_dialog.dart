@@ -1,3 +1,5 @@
+import 'package:arrow_mind/widgets/game_ui/game_button.dart';
+import 'package:arrow_mind/widgets/game_ui/game_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum PauseAction { resume, restart, home }
@@ -14,31 +16,34 @@ class PauseDialog extends StatelessWidget {
       PauseAction.resume;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    // Scrolls instead of overflowing on short screens or large text.
-    scrollable: true,
-    title: const Text('Paused', textAlign: TextAlign.center),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) {
+    void pop(PauseAction a) => Navigator.of(context).pop(a);
+    return GamePanel(
+      title: 'Paused',
       children: [
-        FilledButton(
+        GameButton(
           key: const Key('pause_resume'),
-          onPressed: () => Navigator.of(context).pop(PauseAction.resume),
-          child: const Text('Resume'),
+          icon: Icons.play_arrow_rounded,
+          label: 'Resume',
+          onPressed: () => pop(PauseAction.resume),
         ),
-        const SizedBox(height: 10),
-        OutlinedButton(
+        const SizedBox(height: 12),
+        GameButton(
           key: const Key('pause_restart'),
-          onPressed: () => Navigator.of(context).pop(PauseAction.restart),
-          child: const Text('Restart'),
+          icon: Icons.refresh_rounded,
+          label: 'Restart',
+          kind: GameButtonKind.neutral,
+          onPressed: () => pop(PauseAction.restart),
         ),
-        const SizedBox(height: 10),
-        OutlinedButton(
+        const SizedBox(height: 12),
+        GameButton(
           key: const Key('pause_home'),
-          onPressed: () => Navigator.of(context).pop(PauseAction.home),
-          child: const Text('Home'),
+          icon: Icons.home_rounded,
+          label: 'Home',
+          kind: GameButtonKind.neutral,
+          onPressed: () => pop(PauseAction.home),
         ),
       ],
-    ),
-  );
+    );
+  }
 }

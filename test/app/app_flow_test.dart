@@ -131,10 +131,14 @@ void main() {
     await tester.tap(find.byKey(const Key('home_play')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Hint (3)'), findsOneWidget);
+    Finder hintBadge(String n) => find.descendant(
+      of: find.byKey(const Key('game_hint')),
+      matching: find.text(n),
+    );
+    expect(hintBadge('3'), findsOneWidget);
     await tester.tap(find.byKey(const Key('game_hint')));
     await tester.pump();
-    expect(find.text('Hint (2)'), findsOneWidget);
+    expect(hintBadge('2'), findsOneWidget);
     expect(gameBloc(tester).state.hintArrowId, 0);
   });
 
@@ -146,7 +150,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1'), findsOneWidget);
     expect(find.byIcon(Icons.lock_rounded), findsNWidgets(2));
-    await tester.pageBack();
+    await tester.tap(find.byKey(const Key('screen_back')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('home_settings')));

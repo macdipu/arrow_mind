@@ -43,7 +43,7 @@ void main() {
   }
 
   Future<void> back(WidgetTester tester) async {
-    await tester.pageBack();
+    await tester.tap(find.byKey(const Key('screen_back')));
     await tester.pumpAndSettle();
   }
 

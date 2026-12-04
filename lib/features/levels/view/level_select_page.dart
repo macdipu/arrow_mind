@@ -4,7 +4,9 @@ import 'package:arrow_mind/features/levels/widgets/level_tile.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/progress/progression.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/widgets/game_ui/game_screen.dart';
 import 'package:arrow_mind/widgets/menu_width.dart';
+import 'package:arrow_mind/widgets/stat_chip.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,24 +27,46 @@ class LevelSelectPage extends StatelessWidget {
       (groups[pack.levels[i].difficulty] ??= []).add(i);
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Levels  ${progress.completedCount(pack)}/${pack.levels.length}',
+    return GameScreen(
+      title: 'Levels',
+      actions: [
+        StatChip(
+          icon: Icons.flag_rounded,
+          value: '${progress.completedCount(pack)}/${pack.levels.length}',
+          color: LevelTile.bandColors[Difficulty.easy]!,
+          label: 'Levels cleared',
         ),
-      ),
-      bottomNavigationBar: context.read<AdsService>().banner(),
-      body: MenuWidth(
+      ],
+      bottom: context.read<AdsService>().banner(),
+      child: MenuWidth(
         child: CustomScrollView(
           slivers: [
             for (final MapEntry(key: band, value: indexes)
                 in groups.entries) ...[
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-                  child: Text(
-                    bandLabel(band),
-                    style: Theme.of(context).textTheme.titleLarge,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: LevelTile.bandColors[band],
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        bandLabel(band),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -51,8 +75,8 @@ class LevelSelectPage extends StatelessWidget {
                 sliver: SliverGrid.builder(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 76,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
                   ),
                   itemCount: indexes.length,
                   itemBuilder: (context, i) {

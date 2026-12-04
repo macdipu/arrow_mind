@@ -30,5 +30,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 ## Decisions (owner, 2026-12-05)
 - Long "snake" arrows that bend across cells (ADR-0006). The owner pointed at another arrow game as a reference; we keep our own look (BRD 7.3) and copy no art or branding.
 
+- Owner wants dense boards and a "game, not app" look (2026-12-05). We adopted dense fill and thin single-ink lines as genre conventions, with our own colours, buttons and HUD (ADR-0007); the BRD forbids resembling the reference game.
+
 ## Open questions
 - Firebase analytics and Crashlytics: yes or no (T7.3).

@@ -194,5 +194,36 @@ void main() {
       final long = b.arrows.values.where((a) => a.length >= 3).length;
       expect(long, greaterThanOrEqualTo(8));
     });
+
+    test('fill covers the board and stays solvable', () {
+      for (var seed = 1; seed <= 10; seed++) {
+        const cfg = GeneratorConfig(
+          rows: 8,
+          cols: 8,
+          arrows: 10,
+          minLength: 3,
+          maxLength: 8,
+          walls: 1,
+          fill: 0.95,
+        );
+        final b = LevelGenerator(seed).generate(cfg);
+        final covered = b.arrows.values.fold(0, (n, a) => n + a.length);
+        expect(covered, greaterThanOrEqualTo((63 * 0.95).ceil()));
+        expect(Solver.isSolvable(b), isTrue, reason: 'seed $seed\n$b');
+        expect(b.arrows.values.every((a) => a.length <= 8), isTrue);
+      }
+    });
+
+    test('every band fills to its target', () {
+      for (final band in Difficulty.values.where((d) => d.fill > 0)) {
+        final rng = SeededRandom(5);
+        final b = LevelGenerator(
+          5,
+        ).generate(GeneratorConfig.forBand(band, rng));
+        final open = b.rows * b.cols - b.walls.length;
+        final covered = b.arrows.values.fold(0, (n, a) => n + a.length);
+        expect(covered / open, greaterThanOrEqualTo(band.fill - 0.1));
+      }
+    });
   });
 }

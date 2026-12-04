@@ -8,6 +8,10 @@ import 'package:arrow_mind/features/progress/progression.dart';
 import 'package:arrow_mind/features/settings/view/settings_page.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/widgets/arrow_mind_logo.dart';
+import 'package:arrow_mind/widgets/game_ui/game_button.dart';
+import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
+import 'package:arrow_mind/widgets/game_ui/game_screen.dart';
+import 'package:arrow_mind/widgets/game_ui/round_button.dart';
 import 'package:arrow_mind/widgets/menu_width.dart';
 import 'package:arrow_mind/widgets/stat_chip.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,72 +33,96 @@ class HomePage extends StatelessWidget {
     final allDone = progress.completedCount(pack) == pack.levels.length;
     final day = today ?? DateTime.now();
     final dailyDone = progress.dailyWins.contains(DailyChallenge.idFor(day));
-    final text = Theme.of(context).textTheme;
+    final ink = GameColors.onSurface(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            key: const Key('home_settings'),
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: context.read<AdsService>().banner(),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: MenuWidth(
-              maxWidth: 480,
-              child: Column(
-                children: [
-                  const ArrowMindLogo(),
-                  const SizedBox(height: 16),
-                  Text(AppInfo.name, style: text.displaySmall),
-                  Text(AppInfo.tagline, style: text.titleMedium),
-                  const SizedBox(height: 20),
-                  _Stats(progress: progress, pack: pack),
-                  const SizedBox(height: 32),
-                  FilledButton.icon(
-                    key: const Key('home_play'),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(
-                      allDone
-                          ? 'Replay level ${next + 1}'
-                          : 'Play level ${next + 1}',
-                    ),
-                    onPressed: () =>
-                        GamePage.open(context, pack: pack, index: next),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    key: const Key('home_levels'),
-                    icon: const Icon(Icons.grid_view_rounded),
-                    label: const Text('Levels'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const LevelSelectPage(),
-                      ),
+    return GameScreen(
+      showBack: false,
+      actions: [
+        RoundButton(
+          key: const Key('home_settings'),
+          tooltip: 'Settings',
+          icon: Icons.settings_rounded,
+          size: 46,
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const SettingsPage())),
+        ),
+      ],
+      bottom: context.read<AdsService>().banner(),
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: MenuWidth(
+            maxWidth: 400,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Center(child: ArrowMindLogo(size: 110)),
+                const SizedBox(height: 14),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    AppInfo.name,
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: 44,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1,
+                      shadows: const [
+                        Shadow(
+                          color: Color(0x40000000),
+                          offset: Offset(0, 3),
+                          blurRadius: 6,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    key: const Key('home_daily'),
-                    icon: Icon(
-                      dailyDone
-                          ? Icons.check_circle_rounded
-                          : Icons.today_rounded,
-                    ),
-                    label: Text(dailyDone ? 'Daily done' : 'Daily challenge'),
-                    onPressed: () => GamePage.openDaily(context, day),
+                ),
+                Text(
+                  AppInfo.tagline,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: ink.withValues(alpha: 0.75),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 20),
+                _Stats(progress: progress, pack: pack),
+                const SizedBox(height: 28),
+                GameButton(
+                  key: const Key('home_play'),
+                  icon: Icons.play_arrow_rounded,
+                  height: 68,
+                  label: allDone
+                      ? 'Replay level ${next + 1}'
+                      : 'Play level ${next + 1}',
+                  onPressed: () =>
+                      GamePage.open(context, pack: pack, index: next),
+                ),
+                const SizedBox(height: 14),
+                GameButton(
+                  key: const Key('home_daily'),
+                  kind: GameButtonKind.gold,
+                  icon: dailyDone
+                      ? Icons.check_circle_rounded
+                      : Icons.today_rounded,
+                  label: dailyDone ? 'Daily done' : 'Daily challenge',
+                  onPressed: () => GamePage.openDaily(context, day),
+                ),
+                const SizedBox(height: 14),
+                GameButton(
+                  key: const Key('home_levels'),
+                  kind: GameButtonKind.neutral,
+                  icon: Icons.grid_view_rounded,
+                  label: 'Levels',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LevelSelectPage(),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -118,22 +146,26 @@ class _Stats extends StatelessWidget {
       StatChip(
         icon: Icons.flag_rounded,
         value: '${progress.completedCount(pack)}/${pack.levels.length}',
-        color: Colors.teal,
+        color: GameColors.teal,
+        label: 'Levels cleared',
       ),
       StatChip(
         icon: Icons.star_rounded,
         value: '${progress.totalStars}',
-        color: Colors.amber,
+        color: GameColors.gold,
+        label: 'Stars',
       ),
       StatChip(
         icon: Icons.monetization_on_rounded,
         value: '${progress.coins}',
-        color: Colors.orange,
+        color: const Color(0xFFFF9F1C),
+        label: 'Coins',
       ),
       StatChip(
         icon: Icons.lightbulb_rounded,
         value: '${progress.freeHints}',
-        color: Colors.yellow.shade700,
+        color: GameColors.goldEdge,
+        label: 'Free hints',
       ),
     ],
   );
