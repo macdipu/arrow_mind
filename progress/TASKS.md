@@ -62,14 +62,14 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Done when: icon looks right on launcher (round, squircle masks) and splash matches the Flutter splash colour.
 
 ### T5.5 Accessibility (M)
-**TODO**
+**IN PROGRESS** (dipu-pc, 2026-12-05)
 - Goal: BRD 12 accessibility row.
 - Steps:
   - [ ] Semantics: each arrow announces "Arrow pointing up, row 2 column 3"; HUD buttons have labels (most have tooltips already).
-  - [ ] Text scale 200%: home, level select, dialogs do not overflow (widget tests with `textScaler`).
+  - [x] Text scale 200%: home, level select, settings, game, dialogs do not overflow (`test/app/responsive_test.dart`). HUD text capped at 1.3x, labels shrink to fit.
   - [ ] Colour-blind check of the four direction hues (shape already carries meaning); adjust palette if two hues collide under deuteranopia simulation.
   - [ ] "Reduce motion" setting (or follow `MediaQuery.disableAnimations`): shorter fly-out, no bump travel.
-  - [ ] Responsive on every size (owner): board fills the width on small phones, tap area is the whole cell, HUD compacts on short screens, menus centre with a max width on tablets; widget tests at 320x568, 360x640, 412x915, 800x1280.
+  - [x] Responsive on every size (owner): board fills the width on small phones, tap area is the whole cell, HUD compacts on short screens, menus centre with a max width on tablets; widget tests at 320x568, 360x640, 412x915, 800x1280.
 - Done when: accessibility scanner (Android) reports no critical issues.
 
 ### T5.6 Golden tests for the board (S)

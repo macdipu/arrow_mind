@@ -15,6 +15,8 @@ class PauseDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    // Scrolls instead of overflowing on short screens or large text.
+    scrollable: true,
     title: const Text('Paused', textAlign: TextAlign.center),
     content: Column(
       mainAxisSize: MainAxisSize.min,

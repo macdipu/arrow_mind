@@ -42,41 +42,50 @@ class LevelTile extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Locked tiles keep their number so players can see how far
-            // the path goes.
-            Row(
+        // Shrinks with large system text instead of overflowing the tile.
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (!unlocked) ...[
-                  Icon(Icons.lock_rounded, size: 14, color: scheme.outline),
-                  const SizedBox(width: 2),
-                ],
-                Text(
-                  '${level.number}',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: unlocked ? null : scheme.outline,
-                  ),
+                // Locked tiles keep their number so players can see how far
+                // the path goes.
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!unlocked) ...[
+                      Icon(Icons.lock_rounded, size: 14, color: scheme.outline),
+                      const SizedBox(width: 2),
+                    ],
+                    Text(
+                      '${level.number}',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: unlocked ? null : scheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Icon(
+                        i < stars
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        size: 13,
+                        color: i < stars ? Colors.amber : scheme.outlineVariant,
+                      ),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: 2),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 3; i++)
-                  Icon(
-                    i < stars ? Icons.star_rounded : Icons.star_border_rounded,
-                    size: 13,
-                    color: i < stars ? Colors.amber : scheme.outlineVariant,
-                  ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );

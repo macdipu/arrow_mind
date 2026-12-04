@@ -5,6 +5,7 @@ import 'package:arrow_mind/features/game/flame/arrow_mind_game.dart';
 import 'package:arrow_mind/features/game/flame/board_palette.dart';
 import 'package:arrow_mind/features/game/widgets/game_controls.dart';
 import 'package:arrow_mind/features/game/widgets/game_top_bar.dart';
+import 'package:arrow_mind/features/game/widgets/hud_metrics.dart';
 import 'package:arrow_mind/features/game/widgets/pause_dialog.dart';
 import 'package:arrow_mind/features/game/widgets/result_dialog.dart';
 import 'package:arrow_mind/features/game/widgets/tutorial_banner.dart';
@@ -68,9 +69,6 @@ class GameView extends StatefulWidget {
 }
 
 class _GameViewState extends State<GameView> {
-  static const _barHeight = 64.0;
-  static const _controlsHeight = 88.0;
-
   // Created once so rebuilds never restart the game.
   ArrowMindGame? _game;
   late final AppLifecycleListener _lifecycle;
@@ -98,12 +96,13 @@ class _GameViewState extends State<GameView> {
   ArrowMindGame _gameFor(BuildContext context) {
     final media = MediaQuery.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final banner = _level.tutorial != null ? TutorialBanner.height : 0;
+    final hud = HudMetrics.of(context);
+    final banner = _level.tutorial != null ? hud.bannerHeight : 0;
     return _game ??= ArrowMindGame(
       gameBloc: context.read<GameBloc>(),
       palette: dark ? BoardPalette.dark() : BoardPalette.light(),
-      hudTop: media.padding.top + _barHeight + banner + 8,
-      hudBottom: media.padding.bottom + _controlsHeight + 8,
+      hudTop: media.padding.top + hud.barHeight + banner + 8,
+      hudBottom: media.padding.bottom + hud.controlsHeight + 8,
     );
   }
 
@@ -273,7 +272,9 @@ class _GameViewState extends State<GameView> {
           16,
           0,
           16,
-          MediaQuery.paddingOf(context).bottom + _controlsHeight + 12,
+          MediaQuery.paddingOf(context).bottom +
+              HudMetrics.of(context).controlsHeight +
+              12,
         ),
       ),
     );
@@ -281,6 +282,7 @@ class _GameViewState extends State<GameView> {
   @override
   Widget build(BuildContext context) {
     final tutorial = _level.tutorial;
+    final hud = HudMetrics.of(context);
     return MultiBlocListener(
       listeners: [
         BlocListener<GameBloc, GameState>(
@@ -300,15 +302,26 @@ class _GameViewState extends State<GameView> {
           children: [
             Positioned.fill(child: GameWidget(game: _gameFor(context))),
             SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Column(
-                  children: [
-                    GameTopBar(title: _title, onPause: _openPause),
-                    if (tutorial != null) TutorialBanner(text: tutorial),
-                    const Spacer(),
-                    GameControls(onHint: _onHint),
-                  ],
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: HudMetrics.maxTextScale,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Column(
+                    children: [
+                      GameTopBar(
+                        title: _title,
+                        onPause: _openPause,
+                        height: hud.barHeight,
+                      ),
+                      if (tutorial != null)
+                        TutorialBanner(
+                          text: tutorial,
+                          height: hud.bannerHeight,
+                        ),
+                      const Spacer(),
+                      GameControls(onHint: _onHint, metrics: hud),
+                    ],
+                  ),
                 ),
               ),
             ),

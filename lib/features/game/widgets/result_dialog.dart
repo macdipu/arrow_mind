@@ -42,6 +42,8 @@ class ResultDialog extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     void pop(ResultAction a) => Navigator.of(context).pop(a);
     return AlertDialog(
+      // Scrolls instead of overflowing on short screens or large text.
+      scrollable: true,
       title: Text(
         won ? 'Board cleared!' : 'Out of hearts',
         key: const Key('result_title'),

@@ -4,9 +4,15 @@ import 'package:material_ui/material_ui.dart';
 
 /// Level title, lives and moves above the board (BRD 7.2).
 class GameTopBar extends StatelessWidget {
-  const GameTopBar({required this.title, required this.onPause, super.key});
+  const GameTopBar({
+    required this.title,
+    required this.onPause,
+    this.height = 64,
+    super.key,
+  });
 
   final String title;
+  final double height;
   final VoidCallback onPause;
 
   @override
@@ -15,10 +21,10 @@ class GameTopBar extends StatelessWidget {
     return BlocBuilder<GameBloc, GameState>(
       builder: (context, state) {
         final session = state.session;
-        if (session == null) return const SizedBox(height: 64);
+        if (session == null) return SizedBox(height: height);
         final rules = session.rules;
         return SizedBox(
-          height: 64,
+          height: height,
           child: Row(
             children: [
               IconButton.filledTonal(
@@ -28,18 +34,22 @@ class GameTopBar extends StatelessWidget {
                 onPressed: onPause,
               ),
               const SizedBox(width: 12),
+              // Shrinks rather than overflows with large system text.
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(title, style: text.titleLarge),
-                    Text(
-                      'Moves ${session.moves}',
-                      key: const Key('game_moves'),
-                      style: text.bodyMedium,
-                    ),
-                  ],
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: text.titleLarge),
+                      Text(
+                        'Moves ${session.moves}',
+                        key: const Key('game_moves'),
+                        style: text.bodyMedium,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               if (rules.hasLives)

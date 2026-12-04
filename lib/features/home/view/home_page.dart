@@ -8,6 +8,7 @@ import 'package:arrow_mind/features/progress/progression.dart';
 import 'package:arrow_mind/features/settings/view/settings_page.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/widgets/arrow_mind_logo.dart';
+import 'package:arrow_mind/widgets/menu_width.dart';
 import 'package:arrow_mind/widgets/stat_chip.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game_engine/game_engine.dart';
@@ -48,49 +49,52 @@ class HomePage extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                const ArrowMindLogo(),
-                const SizedBox(height: 16),
-                Text(AppInfo.name, style: text.displaySmall),
-                Text(AppInfo.tagline, style: text.titleMedium),
-                const SizedBox(height: 20),
-                _Stats(progress: progress, pack: pack),
-                const SizedBox(height: 32),
-                FilledButton.icon(
-                  key: const Key('home_play'),
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: Text(
-                    allDone
-                        ? 'Replay level ${next + 1}'
-                        : 'Play level ${next + 1}',
+            child: MenuWidth(
+              maxWidth: 480,
+              child: Column(
+                children: [
+                  const ArrowMindLogo(),
+                  const SizedBox(height: 16),
+                  Text(AppInfo.name, style: text.displaySmall),
+                  Text(AppInfo.tagline, style: text.titleMedium),
+                  const SizedBox(height: 20),
+                  _Stats(progress: progress, pack: pack),
+                  const SizedBox(height: 32),
+                  FilledButton.icon(
+                    key: const Key('home_play'),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(
+                      allDone
+                          ? 'Replay level ${next + 1}'
+                          : 'Play level ${next + 1}',
+                    ),
+                    onPressed: () =>
+                        GamePage.open(context, pack: pack, index: next),
                   ),
-                  onPressed: () =>
-                      GamePage.open(context, pack: pack, index: next),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  key: const Key('home_levels'),
-                  icon: const Icon(Icons.grid_view_rounded),
-                  label: const Text('Levels'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const LevelSelectPage(),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const Key('home_levels'),
+                    icon: const Icon(Icons.grid_view_rounded),
+                    label: const Text('Levels'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const LevelSelectPage(),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  key: const Key('home_daily'),
-                  icon: Icon(
-                    dailyDone
-                        ? Icons.check_circle_rounded
-                        : Icons.today_rounded,
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const Key('home_daily'),
+                    icon: Icon(
+                      dailyDone
+                          ? Icons.check_circle_rounded
+                          : Icons.today_rounded,
+                    ),
+                    label: Text(dailyDone ? 'Daily done' : 'Daily challenge'),
+                    onPressed: () => GamePage.openDaily(context, day),
                   ),
-                  label: Text(dailyDone ? 'Daily done' : 'Daily challenge'),
-                  onPressed: () => GamePage.openDaily(context, day),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

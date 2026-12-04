@@ -79,26 +79,33 @@ class _SplashPageState extends State<SplashPage> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
+      // Shrinks with very large system text on small phones.
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ArrowMindLogo(size: 120),
-            const SizedBox(height: 24),
-            Text(AppInfo.name, style: text.displaySmall),
-            const SizedBox(height: 8),
-            Text(AppInfo.tagline, style: text.titleMedium),
-            const SizedBox(height: 32),
-            if (_error == null)
-              const SizedBox.square(
-                dimension: 28,
-                child: CircularProgressIndicator(strokeWidth: 3),
-              )
-            else ...[
-              const Text('Could not load the levels.'),
-              TextButton(onPressed: _boot, child: const Text('Try again')),
-            ],
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const ArrowMindLogo(size: 120),
+                const SizedBox(height: 24),
+                Text(AppInfo.name, style: text.displaySmall),
+                const SizedBox(height: 8),
+                Text(AppInfo.tagline, style: text.titleMedium),
+                const SizedBox(height: 32),
+                if (_error == null)
+                  const SizedBox.square(
+                    dimension: 28,
+                    child: CircularProgressIndicator(strokeWidth: 3),
+                  )
+                else ...[
+                  const Text('Could not load the levels.'),
+                  TextButton(onPressed: _boot, child: const Text('Try again')),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// One-line lesson for tutorial levels (BRD 4.2).
 class TutorialBanner extends StatelessWidget {
-  const TutorialBanner({required this.text, super.key});
-
-  static const height = 64.0;
+  const TutorialBanner({required this.text, this.height = 64, super.key});
 
   final String text;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +25,8 @@ class TutorialBanner extends StatelessWidget {
                 child: Text(
                   text,
                   key: const Key('tutorial_text'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: scheme.onSecondaryContainer),
                 ),
               ),
