@@ -8,7 +8,7 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Engine package is named `game_engine` on purpose, so renaming the app does not touch it.
 - Product spec is the BRD v1.1 (`docs/BRD.md`); `CLAUDE.md` §5 guardrails override its monetization ideas (no interstitials during play).
 - Removing an arrow never adds a blocker, so levels have no dead ends and the solver is greedy (ADR-0003).
-- Level ids (`p1-001`...) key saved progress: never reuse an id for a different board. Changing `tool/gen_levels.dart` or its seeds rewrites generated boards, so bump the pack `version` if levels already shipped.
+- Level ids (`p1-001`...) key saved progress: never reuse an id for a different board. Changing `tool/level_gen/level_gen.dart` or its seeds rewrites generated boards, so bump the pack `version` if levels already shipped.
 
 ## Decisions
 - State: flutter_bloc + flame_bloc (ADR-0001).
@@ -17,7 +17,12 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Levels 1-6 handcrafted tutorials (`tool/levels/handcrafted.json`), 7-80 generated and committed as data.
 - Persistence: shared_preferences behind a `KeyValueStore` interface (BRD allows it; Isar not needed for this data size).
 
+## Decisions (owner, 2026-12-04)
+- Audio: flame_audio, generated WAV (ADR-0004).
+- Ads: add now with Google test IDs only; rewarded hint and extra heart, banners on menus (ADR-0005).
+- Privacy policy and terms: GitHub Pages site from `site/`.
+- Stars and coins count in every difficulty mode.
+- Layout must be responsive on every phone size (small 320dp to large, plus tablets).
+
 ## Open questions
-- Audio: generate SFX/music in `tool/` and pick a player package (flame_audio?).
-- Rewarded ads (hints, extra life) and AdMob setup: when to add.
-- Privacy policy / terms URLs for Settings.
+- Firebase analytics and Crashlytics: yes or no (T7.3).

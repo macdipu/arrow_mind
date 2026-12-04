@@ -30,7 +30,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 ### T5.2 Audio: generated sounds and music (L)
 **TODO**
 - Goal: Music and Sound toggles do something (BRD 4.13, 14). Audio made by code (CLAUDE.md §4).
-- Decision first: player package. Recommended `flame_audio` (already cached, wraps audioplayers). Write ADR-0004 (audio approach).
+- Decided: `flame_audio` (ADR-0004).
 - Steps:
   - [ ] `tool/gen_audio.dart`: synthesize 16-bit mono WAV from seeded oscillators + envelopes: `tap.wav`, `remove.wav` (rising whoosh), `block.wav` (low thud), `win.wav` (arpeggio), `lose.wav`, `ui.wav`, and a 30-60 s calm music loop (`music_loop.wav` or OGG if a pure-Dart encoder is not worth it).
   - [ ] Hook into `scripts/gen_assets.sh`; output to `assets/audio/`; register in `pubspec.yaml`.
@@ -67,7 +67,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
   - [ ] Text scale 200%: home, level select, dialogs do not overflow (widget tests with `textScaler`).
   - [ ] Colour-blind check of the four direction hues (shape already carries meaning); adjust palette if two hues collide under deuteranopia simulation.
   - [ ] "Reduce motion" setting (or follow `MediaQuery.disableAnimations`): shorter fly-out, no bump travel.
-  - [ ] Minimum touch target 48 dp: on 10x8 boards tiles are ~44 dp on a 360 dp screen; decide max board size or zoom.
+  - [ ] Responsive on every size (owner): board fills the width on small phones, tap area is the whole cell, HUD compacts on short screens, menus centre with a max width on tablets; widget tests at 320x568, 360x640, 412x915, 800x1280.
 - Done when: accessibility scanner (Android) reports no critical issues.
 
 ### T5.6 Golden tests for the board (S)
@@ -134,7 +134,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Goal: BRD §6 Easy/Normal/Hard/Expert modes via `GameRules` presets (lives 5/3/2/1, undo limits).
 - Steps:
   - [ ] Setting in Settings; applied in `GameStarted` unless the level is a tutorial.
-  - [ ] Stars only count in Normal or harder (decide; record in GAME_DESIGN).
+  - [ ] Stars count in every mode (owner decision).
 
 ### T6.6 Extra themes (M)
 **TODO**
@@ -147,7 +147,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 **TODO**
 - Goal: BRD "hundreds or thousands of levels".
 - Steps:
-  - [ ] `tool/gen_levels.dart` takes pack id, size and seed range; never regenerates shipped packs (ids are save keys).
+  - [ ] `tool/level_gen/level_gen.dart` takes pack id, size and seed range; never regenerates shipped packs (ids are save keys).
   - [ ] Level select gets pack tabs; pack 2 unlocks after pack 1 level 40.
   - [ ] Use player data (T7.4 analytics: failure and hint rates) to reorder or retune before shipping.
 
@@ -164,7 +164,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
   - [ ] Fail dialog: "Watch ad for +1 heart" once per attempt; engine needs `PuzzleSession.reviveWith(lives)` (test).
   - [ ] Consent: UMP consent form before first ad request.
 - Done when: fake service tests prove reward only on completion; real test ads show on device.
-- Decision needed: owner approves adding ads now or after beta.
+- Decided: add now with test IDs (ADR-0005).
 
 ### T7.2 Banner placement (S)
 **TODO**
@@ -200,7 +200,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 ### T8.2 Privacy policy and terms hosting (S)
 **TODO**
 - Static `site/` page + GitHub Pages workflow; Settings links open it (`url_launcher`); text matches actual data use (update after T7.x).
-- Decision needed: domain or github.io URL.
+- Decided: GitHub Pages (github.io).
 
 ### T8.3 Integration tests and device matrix (M)
 **TODO**
@@ -227,9 +227,9 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 
 ---
 
-## Open decisions for the owner
-1. Audio package: `flame_audio` (recommended) or another (T5.2).
-2. Ads: add in MVP or after beta (T7.1); Firebase analytics yes/no (T7.3).
-3. Privacy policy URL (T8.2).
-4. Do stars count in easier difficulty modes (T6.5).
-5. Biggest board allowed on small phones vs 48 dp touch targets (T5.5).
+## Owner decisions (2026-12-04)
+1. Audio: `flame_audio` (ADR-0004).
+2. Ads: add now, Google test IDs only (ADR-0005). Firebase analytics still open (T7.3).
+3. Privacy policy and terms: GitHub Pages (T8.2).
+4. Stars count in every difficulty mode (T6.5).
+5. Responsive on every phone size: board, HUD and menus adapt from 320dp phones to tablets (T5.5).

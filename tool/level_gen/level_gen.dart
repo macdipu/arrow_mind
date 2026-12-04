@@ -1,7 +1,7 @@
 // Builds assets/levels/pack_01.json: handcrafted tutorials from
 // tool/levels/handcrafted.json, then generated levels per difficulty band.
 // Deterministic: same code, same output. Run after changing either input:
-//   bash scripts/dart.sh run tool/gen_levels.dart
+//   bash scripts/dart.sh run tool/level_gen/level_gen.dart
 // ignore_for_file: avoid_print
 import 'dart:convert';
 import 'dart:io';
