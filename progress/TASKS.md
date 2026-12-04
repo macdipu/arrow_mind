@@ -103,12 +103,12 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 ## M6: Retention features (BRD §6, medium priority)
 
 ### T6.1 Daily challenge screen and streaks (M)
-**TODO**
+**DONE** (2026-12-05)
 - Goal: BRD 7.1 #11 Daily Challenge screen; BRD §6 streak system.
 - Steps:
-  - [ ] `PlayerProgress`: `dailyStreak`, `bestStreak`, `lastDailyDate`; streak logic in a pure function (engine or `progression.dart`) with tests (timezone: local calendar day).
-  - [ ] Daily page: today's board preview, streak count, last 7 days calendar, Play button; win dialog shows streak.
-  - [ ] Streak reward: +1 free hint every 7 days (no real-money value, CLAUDE.md §5).
+  - [x] Streaks derived from the saved `dailyWins` set (no new fields): `DailyChallenge.streak/bestStreak/dayOf`, local calendar days, tests across month/year ends.
+  - [x] `DailyPage`: streak card, last 7 days, board preview (`BoardPreview`), Play / Play again; win dialog shows the streak.
+  - [x] +1 bonus hint on every 7th streak day.
 - Done when: streak survives restarts and resets after a missed day.
 
 ### T6.2 Statistics (S)

@@ -11,6 +11,7 @@ class ResultDialog extends StatelessWidget {
     required this.stars,
     required this.coins,
     required this.hasNext,
+    this.streak,
     super.key,
   }) : won = true,
        canRevive = false;
@@ -19,12 +20,16 @@ class ResultDialog extends StatelessWidget {
     : won = false,
       stars = 0,
       coins = 0,
-      hasNext = false;
+      hasNext = false,
+      streak = null;
 
   final bool won;
   final int stars;
   final int coins;
   final bool hasNext;
+
+  /// Daily streak after this win; null for pack levels.
+  final int? streak;
 
   /// Offer "watch an ad for +1 heart" (opt-in, once per attempt).
   final bool canRevive;
@@ -74,6 +79,27 @@ class ResultDialog extends StatelessWidget {
             coins > 0 ? '+$coins coins' : 'No new coins',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
           ),
+          if (streak case final days? when days > 0) ...[
+            const SizedBox(height: 6),
+            Row(
+              key: const Key('result_streak'),
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: Color(0xFFFF7A3D),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '$days-day streak',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ] else
           const Text(
             'Every blocked tap costs a heart. Look along each arrow '

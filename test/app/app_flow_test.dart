@@ -248,12 +248,31 @@ void main() {
   });
 
   testWidgets('daily challenge opens a generated level', (tester) async {
+    // Won yesterday and the day before: a 2-day streak still open today.
+    final today = DateTime.now();
+    String daysAgo(int n) =>
+        DailyChallenge.idFor(DateTime(today.year, today.month, today.day - n));
+    await ProgressRepository(store)
+        .save(PlayerProgress(dailyWins: {daysAgo(1), daysAgo(2)}));
     await boot(tester);
     await tester.tap(find.byKey(const Key('home_daily')));
+    await tester.pumpAndSettle();
+    expect(find.text('2-day streak'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('daily_play')));
+    await tester.tap(find.byKey(const Key('daily_play')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Daily challenge'), findsOneWidget);
-    expect(gameBloc(tester).state.level!.id, startsWith('daily-'));
+    expect(gameBloc(tester).state.level!.id, daysAgo(0));
+
+    // Winning today extends the streak, shown in the win dialog.
+    final bloc = gameBloc(tester);
+    for (final arrow in Solver.solve(bloc.state.session!.board).sequence) {
+      bloc.add(ArrowTapped(arrow.id));
+    }
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('3-day streak'), findsOneWidget);
   });
 
   // The Flame game ticks forever, so pumpAndSettle never settles on it.

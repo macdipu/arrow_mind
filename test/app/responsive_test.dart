@@ -64,6 +64,12 @@ void main() {
         expect(find.byKey(const Key('level_tile_1')), findsOneWidget);
         await back(tester);
 
+        await tester.ensureVisible(find.byKey(const Key('home_daily')));
+        await tester.tap(find.byKey(const Key('home_daily')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('daily_play')));
+        await back(tester);
+
         await tester.tap(find.byKey(const Key('home_settings')));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(find.text('Privacy policy'), 100);

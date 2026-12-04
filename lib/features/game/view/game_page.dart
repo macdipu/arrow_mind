@@ -206,7 +206,15 @@ class _GameViewState extends State<GameView> {
         final hasNext = pack != null && index! + 1 < pack.levels.length;
         final action = await ResultDialog.show(
           this.context,
-          ResultDialog.win(stars: stars, coins: coins, hasNext: hasNext),
+          ResultDialog.win(
+            stars: stars,
+            coins: coins,
+            hasNext: hasNext,
+            streak: switch (DailyChallenge.dayOf(_level.id)) {
+              final day? => progress.dailyStreak(day),
+              null => null,
+            },
+          ),
         );
         if (!mounted) return;
         _onResult(action);

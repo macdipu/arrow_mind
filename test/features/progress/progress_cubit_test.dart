@@ -57,6 +57,16 @@ void main() {
     expect(cubit.state.freeHints, PlayerProgress.startingHints + 1);
   });
 
+  test('a 7-day daily streak earns a bonus hint', () async {
+    final cubit = ProgressCubit(repo);
+    for (var d = 1; d <= 7; d++) {
+      await cubit.recordDailyWin(DailyChallenge.idFor(DateTime(2026, 12, d)));
+    }
+    expect(cubit.dailyStreak(DateTime(2026, 12, 7)), 7);
+    // One hint per daily win, plus one for the streak.
+    expect(cubit.state.freeHints, PlayerProgress.startingHints + 7 + 1);
+  });
+
   group('progression', () {
     final pack = testPack();
 

@@ -1,5 +1,6 @@
 import 'package:arrow_mind/app/app_info.dart';
 import 'package:arrow_mind/data/models/player_progress.dart';
+import 'package:arrow_mind/features/daily/view/daily_page.dart';
 import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/game/view/game_page.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
@@ -120,7 +121,11 @@ class HomePage extends StatelessWidget {
                       ? Icons.check_circle_rounded
                       : Icons.today_rounded,
                   label: dailyDone ? 'Daily done' : 'Daily challenge',
-                  onPressed: () => GamePage.openDaily(context, day),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => DailyPage(today: today),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 14),
                 GameButton(

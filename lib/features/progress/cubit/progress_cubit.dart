@@ -27,17 +27,29 @@ class ProgressCubit extends Cubit<PlayerProgress> {
   }
 
   /// Records a daily challenge win; pays once per day. Returns coins earned.
+  /// Every [DailyChallenge.streakBonusEvery]-day streak adds one more
+  /// free hint (BRD §6). Hints have no real-money value.
   Future<int> recordDailyWin(String dailyId) async {
     if (state.dailyWins.contains(dailyId)) return 0;
+    final wins = {...state.dailyWins, dailyId};
+    final day = DailyChallenge.dayOf(dailyId);
+    final streak = day == null ? 0 : DailyChallenge.streak(wins, day);
+    final bonus = streak > 0 && streak % DailyChallenge.streakBonusEvery == 0
+        ? 1
+        : 0;
     await _save(
       state.copyWith(
-        dailyWins: {...state.dailyWins, dailyId},
+        dailyWins: wins,
         coins: state.coins + Rewards.dailyCoins,
-        freeHints: state.freeHints + 1,
+        freeHints: state.freeHints + 1 + bonus,
       ),
     );
     return Rewards.dailyCoins;
   }
+
+  /// Current daily streak as of [today].
+  int dailyStreak(DateTime today) =>
+      DailyChallenge.streak(state.dailyWins, today);
 
   bool get canAffordHint =>
       state.freeHints > 0 || state.coins >= Rewards.hintCost;
