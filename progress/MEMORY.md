@@ -27,5 +27,8 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Stars and coins count in every difficulty mode.
 - Layout must be responsive on every phone size (small 320dp to large, plus tablets).
 
+## Decisions (owner, 2026-12-05)
+- Long "snake" arrows that bend across cells (ADR-0006). The owner pointed at another arrow game as a reference; we keep our own look (BRD 7.3) and copy no art or branding.
+
 ## Open questions
 - Firebase analytics and Crashlytics: yes or no (T7.3).

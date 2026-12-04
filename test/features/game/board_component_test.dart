@@ -40,9 +40,10 @@ void main() {
       final board = game.board;
       expect(board.liveArrows, hasLength(2));
       expect(board.children.whereType<WallComponent>(), hasLength(1));
-      final tile = board.liveArrows.first.size.x;
+      final tile = board.liveArrows.first.tile;
       expect(tile, greaterThan(0));
       expect(board.size, Vector2(3 * tile, 2 * tile));
+      expect(board.liveArrows.first.size, board.size);
     },
   );
 
@@ -86,13 +87,12 @@ void main() {
     (game) async {
       await settle(game);
       final arrow = game.board.liveArrows.firstWhere((a) => a.arrow.id == 0);
-      final home = arrow.position.clone();
       bloc.add(const ArrowTapped(0));
       await settle(game);
       game.update(0.05);
-      expect(arrow.position, isNot(home));
+      expect(arrow.slide, greaterThan(0));
       game.update(1);
-      expect(arrow.position, home);
+      expect(arrow.slide, 0);
       expect(bloc.state.session!.mistakes, 1);
     },
   );
@@ -106,5 +106,44 @@ void main() {
         .onTapDown(createTapDownEvents(game: game));
     await settle(game);
     expect(bloc.state.session!.board.arrows.keys, [0]);
+  });
+
+  group('long arrows', () {
+    final longLevel = Level(
+      id: 'l',
+      number: 1,
+      board: Board(
+        rows: 3,
+        cols: 3,
+        arrows: [Arrow.decode(0, '2,0 2,1 2,2 1,2 ^')],
+      ),
+    );
+
+    testWithGame<ArrowMindGame>(
+      'any body cell is tappable, empty cells are not',
+      () {
+        bloc = GameBloc()..add(GameStarted(longLevel));
+        return ArrowMindGame(
+          gameBloc: bloc,
+          palette: BoardPalette.light(),
+          hudTop: 0,
+          hudBottom: 0,
+        );
+      },
+      (game) async {
+        await settle(game);
+        final arrow = game.board.liveArrows.single;
+        final t = arrow.tile;
+        expect(arrow.containsLocalPoint(Vector2(0.5 * t, 2.5 * t)), isTrue);
+        expect(arrow.containsLocalPoint(Vector2(2.5 * t, 1.5 * t)), isTrue);
+        expect(arrow.containsLocalPoint(Vector2(0.5 * t, 0.5 * t)), isFalse);
+        bloc.add(const ArrowTapped(0));
+        await settle(game);
+        game.update(0.1);
+        expect(arrow.isFlying, isTrue);
+        expect(arrow.slide, greaterThan(0));
+        expect(arrow.containsLocalPoint(Vector2(0.5 * t, 2.5 * t)), isFalse);
+      },
+    );
   });
 }

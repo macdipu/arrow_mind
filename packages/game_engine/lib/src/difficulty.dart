@@ -4,16 +4,47 @@ import 'package:game_engine/src/solver.dart';
 /// Difficulty bands from the BRD (5.2), with the generator settings that
 /// produce them (docs/GAME_DESIGN.md).
 enum Difficulty {
-  beginner(rows: [3, 4], cols: [3, 4], arrows: [3, 8], walls: [0, 0]),
-  easy(rows: [5, 5], cols: [5, 5], arrows: [9, 14], walls: [0, 1]),
-  medium(rows: [6, 6], cols: [6, 7], arrows: [18, 26], walls: [0, 2]),
-  hard(rows: [7, 8], cols: [7, 7], arrows: [30, 40], walls: [1, 3]),
-  expert(rows: [9, 10], cols: [8, 8], arrows: [44, 58], walls: [2, 4]);
+  beginner(
+    rows: [3, 4],
+    cols: [3, 4],
+    arrows: [3, 6],
+    length: [1, 2],
+    walls: [0, 0],
+  ),
+  easy(
+    rows: [5, 5],
+    cols: [5, 5],
+    arrows: [5, 8],
+    length: [1, 3],
+    walls: [0, 1],
+  ),
+  medium(
+    rows: [6, 6],
+    cols: [6, 7],
+    arrows: [8, 12],
+    length: [2, 4],
+    walls: [0, 2],
+  ),
+  hard(
+    rows: [7, 8],
+    cols: [7, 7],
+    arrows: [11, 16],
+    length: [2, 5],
+    walls: [1, 3],
+  ),
+  expert(
+    rows: [9, 10],
+    cols: [8, 8],
+    arrows: [15, 22],
+    length: [2, 6],
+    walls: [2, 4],
+  );
 
   const Difficulty({
     required this.rows,
     required this.cols,
     required this.arrows,
+    required this.length,
     required this.walls,
   });
 
@@ -21,6 +52,9 @@ enum Difficulty {
   final List<int> rows;
   final List<int> cols;
   final List<int> arrows;
+
+  /// Cells per arrow (ADR-0006).
+  final List<int> length;
   final List<int> walls;
 
   static Difficulty fromName(String name) =>

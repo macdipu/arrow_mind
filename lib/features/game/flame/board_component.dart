@@ -25,7 +25,7 @@ class BoardComponent extends PositionComponent
 
   final Map<int, ArrowComponent> _arrows = {};
   final List<WallComponent> _walls = [];
-  final List<RRect> _slots = [];
+  final List<Offset> _dots = [];
   RRect _panel = RRect.zero;
   double _tile = 0;
   int _attempt = -1;
@@ -69,7 +69,7 @@ class BoardComponent extends PositionComponent
     // restart) are recreated, replacing any copy still mid-flight.
     for (final entry in _arrows.entries.toList()) {
       if (!board.arrows.containsKey(entry.key) && !entry.value.isFlying) {
-        entry.value.flyOut(game.size.length + _tile * 2);
+        entry.value.flyOut(_tile > 0 ? game.size.length / _tile + 2 : 20);
       }
     }
     for (final arrow in board.arrows.values) {
@@ -77,7 +77,7 @@ class BoardComponent extends PositionComponent
       if (existing == null || existing.isFlying) {
         existing?.removeFromParent();
         final c = _createArrow(arrow);
-        if (_tile > 0) c.layout(_center(arrow.cell), _tile);
+        if (_tile > 0) c.layout(_tile, size);
         c.popIn();
       }
     }
@@ -151,19 +151,14 @@ class BoardComponent extends PositionComponent
       size.y + pad,
       Radius.circular(_tile * 0.3),
     );
-    _slots
+    // A quiet dot per cell: enough to count cells without competing with
+    // the arrows' lines.
+    _dots
       ..clear()
       ..addAll([
         for (var r = 0; r < board.rows; r++)
           for (var c = 0; c < board.cols; c++)
-            RRect.fromRectAndRadius(
-              Rect.fromCenter(
-                center: Offset((c + 0.5) * _tile, (r + 0.5) * _tile),
-                width: _tile * 0.84,
-                height: _tile * 0.84,
-              ),
-              Radius.circular(_tile * 0.2),
-            ),
+            Offset((c + 0.5) * _tile, (r + 0.5) * _tile),
       ]);
 
     final walls = board.walls.toList();
@@ -171,7 +166,7 @@ class BoardComponent extends PositionComponent
       _walls[i].layout(_center(walls[i]), _tile);
     }
     for (final c in _arrows.values) {
-      c.layout(_center(c.arrow.cell), _tile);
+      c.layout(_tile, size);
     }
   }
 
@@ -181,8 +176,9 @@ class BoardComponent extends PositionComponent
   @override
   void render(Canvas canvas) {
     canvas.drawRRect(_panel, palette.panelPaint);
-    for (final s in _slots) {
-      canvas.drawRRect(s, palette.slotPaint);
+    final r = _tile * 0.07;
+    for (final d in _dots) {
+      canvas.drawCircle(d, r, palette.slotPaint);
     }
   }
 }

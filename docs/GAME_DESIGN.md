@@ -1,11 +1,11 @@
 # ArrowMind: game design
 
-Refines `docs/BRD.md` into concrete rules. Engine model and solver: ADR-0003. Look: ADR-0002.
+Refines `docs/BRD.md` into concrete rules. Engine model and solver: ADR-0003. Long arrows: ADR-0006. Look: ADR-0002.
 
 ## Core rules
 - Board of `rows x cols` cells. A cell holds nothing, one arrow, or a wall (obstacle).
-- Each arrow occupies one cell and points up, down, left or right.
-- Tap an arrow: if every cell from it to the board edge in its direction is empty, it flies off and is removed.
+- An arrow is a path of one or more cells (it can bend). Its head points up, down, left or right, the way its last step goes.
+- Tap any cell of an arrow: if every cell from its head to the board edge is empty, it slides out along its own track and is removed. Its body blocks other arrows.
 - Otherwise the move is a **mistake**: the arrow bumps toward the first blocker and returns, the blocker flashes, and the configured penalty applies (default: lose 1 of 3 lives).
 - Board empty: level won. Lives at 0: level lost.
 - Removing an arrow never makes another arrow harder to remove. A level is therefore never stuck by a bad order; skill is about reading the board without mistakes. This also makes the solver a simple greedy pass (ADR-0003).
@@ -36,13 +36,13 @@ Undo puts back the last removed arrow. It does not refund lives (a mistake is no
 - Daily challenge: generated on device from the date seed (same puzzle for everyone that day), medium band.
 
 ## Difficulty bands
-| Band | Board (rows x cols) | Arrows |
-|---|---|---|
-| Beginner | 3x3 to 4x4 | 3-8 |
-| Easy | 5x5 | 9-14 |
-| Medium | 6x6 to 6x7 | 18-26 |
-| Hard | 7x7 to 8x7 | 30-40 |
-| Expert | 9x8 to 10x8 | 44-58 |
+| Band | Board (rows x cols) | Arrows | Cells per arrow |
+|---|---|---|---|
+| Beginner | 3x3 to 4x4 | 3-6 | 1-2 |
+| Easy | 5x5 | 5-8 | 1-3 |
+| Medium | 6x6 to 6x7 | 8-12 | 2-4 |
+| Hard | 7x7 to 8x7 | 11-16 | 2-5 |
+| Expert | 9x8 to 10x8 | 15-22 | 2-6 |
 
 Within a band, the solver's layer count (how many waves of removals the board needs) orders the levels.
 

@@ -10,6 +10,8 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - **M2 Levels** DONE (2026-12-04): 6 tutorials + 74 generated (`assets/levels/pack_01.json`), validated in tests.
 - **M3 Rendering and gameplay** DONE (2026-12-04): GameBloc, Flame board and effects, HUD, pause, win/fail, haptics.
 - **M4 App UI and persistence** DONE (2026-12-04): splash, home, level select, settings, local saves; 37 app tests.
+- **T5.9 Long (snake) arrows** DONE (2026-12-05): ADR-0006; arrows are paths of cells, generator grows bodies, path level format, new renderer (line + head, slides along its track), long-arrow tutorial (level 4), pack v2 regenerated; verified on emulator.
+- **UI fixes from emulator pass** DONE (2026-12-05): logo directions, numbered locked tiles, Practice label, banner grows in smoothly, larger max tile.
 
 ---
 
@@ -28,7 +30,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Done when: owner signs off the feel; notes and changed constants recorded in `progress/MEMORY.md`.
 
 ### T5.2 Audio: generated sounds and music (L)
-**TODO**
+**DONE (2026-12-04): flame_audio, generated SFX and music loop, settings switches (ADR-0004).**
 - Goal: Music and Sound toggles do something (BRD 4.13, 14). Audio made by code (CLAUDE.md §4).
 - Decided: `flame_audio` (ADR-0004).
 - Steps:
@@ -156,7 +158,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 ## M7: Monetization and analytics (after core validation, BRD §17)
 
 ### T7.1 Ads service with rewarded hints and extra life (M)
-**TODO**
+**DONE (2026-12-04): GoogleAdsService with UMP consent, rewarded hint and +1 heart, Fake for tests; verified with test ads on emulator (ADR-0005).**
 - Goal: BRD 4.7 rewarded recovery, 4.8 rewarded hints. Guardrails: opt-in only, reward only on completion callback, no interstitials during play, every level beatable without ads (CLAUDE.md §5).
 - Steps:
   - [ ] Port `AdsService` + `FakeAdsService` from the template plan (T1 in the template); `google_mobile_ads`; Google test IDs in `config/dev.json` only.
@@ -167,7 +169,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Decided: add now with test IDs (ADR-0005).
 
 ### T7.2 Banner placement (S)
-**TODO**
+**DONE (2026-12-04): banners on Home and Level select only. Hiding after a remove-ads purchase waits for T7.4.**
 - Banner on Home and Level select only, never on the game screen. Hidden after "remove ads" purchase.
 - Depends on: T7.1.
 

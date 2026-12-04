@@ -10,7 +10,7 @@ import 'package:game_engine/game_engine.dart';
 
 /// How many generated levels each band gets, in play order.
 const Map<Difficulty, int> _plan = {
-  Difficulty.easy: 14,
+  Difficulty.easy: 13,
   Difficulty.medium: 20,
   Difficulty.hard: 20,
   Difficulty.expert: 20,
@@ -76,7 +76,7 @@ void main() {
   final pack = LevelPack(
     id: 'pack_01',
     name: 'First Steps',
-    version: 1,
+    version: 2,
     levels: levels,
   );
   final problems = pack.validate();

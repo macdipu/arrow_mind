@@ -1,41 +1,89 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:arrow_mind/features/game/flame/board_palette.dart';
 import 'package:flame/components.dart';
-import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/animation.dart' show Curves;
 import 'package:game_engine/game_engine.dart';
 
-/// One arrow tile. Renders state and reports taps; it never decides
-/// whether a move is legal (ADR-0001).
+/// One arrow: a thick line through its cells with a head at the front
+/// (ADR-0006). Renders state and reports taps; it never decides whether a
+/// move is legal (ADR-0001).
+///
+/// The component covers the whole board so the body can slide along its
+/// own track: everything is drawn from [_offset], the distance in tiles
+/// the arrow has moved along its path and then straight out of the head.
 class ArrowComponent extends PositionComponent with TapCallbacks {
   ArrowComponent({
     required this.arrow,
     required this.palette,
     required this.onTapped,
-  }) : super(anchor: Anchor.center);
+  }) : _xs = Float64List(arrow.length),
+       _ys = Float64List(arrow.length),
+       _cells = arrow.cells.toSet(),
+       _color = palette.arrowColors[arrow.direction]! {
+    final cells = arrow.cells;
+    for (var i = 0; i < cells.length; i++) {
+      _xs[i] = cells[i].col + 0.5;
+      _ys[i] = cells[i].row + 0.5;
+    }
+    _body.color = _color;
+    _headPaint.color = _color;
+  }
 
   final Arrow arrow;
   final BoardPalette palette;
   final void Function(int arrowId) onTapped;
 
   static const _flashTime = 0.35;
-  static const _flyTime = 0.32;
+  static const _popTime = 0.18;
+  static const _width = 0.3;
 
-  final Path _glyph = Path();
-  late final Paint _fill = palette.arrowPaints[arrow.direction]!;
-  RRect _tile = RRect.zero;
-  RRect _hintRing = RRect.zero;
-  final Vector2 _home = Vector2.zero();
+  /// How far a one-cell arrow's tail sticks out behind its head.
+  static const _stub = 0.32;
 
+  final Float64List _xs;
+  final Float64List _ys;
+  final Set<Cell> _cells;
+  final Color _color;
+
+  final Path _path = Path();
+  final Path _head = Path();
+  final Paint _body = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+  final Paint _headPaint = Paint();
+
+  double _tile = 0;
+  double _offset = 0;
+
+  // Fly out.
   bool _flying = false;
+  double _flyTarget = 0;
+  double _speed = 0;
+
+  // Bump toward a blocker and back.
+  double _bumpReach = 0;
+  double _bumpTime = 0;
+  double _bumpLeft = 0;
+
   bool hinted = false;
   double _flash = 0;
+  double _grow = 1;
   double _clock = 0;
 
+  // Scratch point written by [_pointAt]; avoids allocating per frame.
+  double _px = 0;
+  double _py = 0;
+
   bool get isFlying => _flying;
+
+  /// Tiles slid along the track (0 at rest). For tests.
+  double get slide => _offset;
+
+  double get tile => _tile;
 
   double get _angle => switch (arrow.direction) {
     Direction.up => 0,
@@ -44,54 +92,27 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
     Direction.left => -math.pi / 2,
   };
 
-  /// Places the tile; rebuilds cached shapes only when the size changes.
-  void layout(Vector2 center, double tile) {
-    _home.setFrom(center);
-    if (!_flying) position.setFrom(center);
-    if (size.x == tile) return;
-    size.setValues(tile, tile);
-    final inset = tile * 0.08;
-    _tile = RRect.fromLTRBR(
-      inset,
-      inset,
-      tile - inset,
-      tile - inset,
-      Radius.circular(tile * 0.22),
-    );
-    _hintRing = _tile.inflate(tile * 0.03);
-    palette.hintPaint.strokeWidth = tile * 0.07;
-
-    final s = tile;
-    _glyph
+  /// Sizes the component to the board; rebuilds the head shape only when
+  /// the tile size changes.
+  void layout(double tile, Vector2 boardSize) {
+    size.setFrom(boardSize);
+    if (_tile == tile) return;
+    _tile = tile;
+    _head
       ..reset()
-      ..moveTo(0, s * 0.24)
-      ..lineTo(0, -s * 0.22)
-      ..moveTo(-s * 0.17, -s * 0.05)
-      ..lineTo(0, -s * 0.23)
-      ..lineTo(s * 0.17, -s * 0.05);
-    palette.glyphPaint.strokeWidth = s * 0.1;
+      ..moveTo(0, -tile * 0.4)
+      ..lineTo(tile * 0.3, tile * 0.02)
+      ..lineTo(-tile * 0.3, tile * 0.02)
+      ..close();
+    palette.hintPaint.strokeWidth = tile * (_width + 0.2);
+    palette.errorPaint.strokeWidth = tile * _width;
   }
 
   @override
-  void update(double dt) {
-    super.update(dt);
-    _clock += dt;
-    if (_flash > 0) _flash = math.max(0, _flash - dt);
-  }
-
-  @override
-  void render(Canvas canvas) {
-    canvas.drawRRect(_tile, _fill);
-    if (_flash > 0) canvas.drawRRect(_tile, palette.errorPaint);
-    if (hinted && math.sin(_clock * 8) > -0.3) {
-      canvas.drawRRect(_hintRing, palette.hintPaint);
-    }
-    canvas
-      ..save()
-      ..translate(size.x / 2, size.y / 2)
-      ..rotate(_angle)
-      ..drawPath(_glyph, palette.glyphPaint)
-      ..restore();
+  bool containsLocalPoint(Vector2 point) {
+    if (_flying || _tile <= 0) return false;
+    final cell = Cell((point.y / _tile).floor(), (point.x / _tile).floor());
+    return _cells.contains(cell);
   }
 
   @override
@@ -99,49 +120,107 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
     if (!_flying) onTapped(arrow.id);
   }
 
-  /// Leaves the board in its direction, then removes itself (GP-006).
-  void flyOut(double distance) {
-    _flying = true;
-    hinted = false;
-    removeAll(children.whereType<Effect>());
-    add(
-      MoveEffect.by(
-        Vector2(
-          arrow.direction.dCol.toDouble(),
-          arrow.direction.dRow.toDouble(),
-        )..scale(distance),
-        EffectController(duration: _flyTime, curve: Curves.easeIn),
-        onComplete: removeFromParent,
-      ),
-    );
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _clock += dt;
+    if (_flash > 0) _flash = math.max(0, _flash - dt);
+    if (_grow < 1) _grow = math.min(1, _grow + dt / _popTime);
+    if (_flying) {
+      // Starts brisk and speeds up so long arrows do not drag.
+      _speed += 60 * dt;
+      _offset += _speed * dt;
+      if (_offset >= _flyTarget) removeFromParent();
+    } else if (_bumpLeft > 0) {
+      _bumpLeft = math.max(0, _bumpLeft - dt);
+      final t = 1 - _bumpLeft / _bumpTime;
+      _offset = _bumpLeft == 0 ? 0 : _bumpReach * math.sin(math.pi * t);
+    }
   }
 
-  /// Nudges toward the blocker and back, flashing red (GP-007).
+  @override
+  void render(Canvas canvas) {
+    if (_tile <= 0) return;
+    _tracePath();
+    final width = _tile * _width * (0.4 + 0.6 * _grow);
+    if (hinted && math.sin(_clock * 8) > -0.3) {
+      canvas.drawPath(_path, palette.hintPaint);
+    }
+    _body.strokeWidth = width;
+    canvas.drawPath(_path, _body);
+    if (_flash > 0) canvas.drawPath(_path, palette.errorPaint);
+
+    _pointAt(_offset + arrow.length - 1);
+    canvas
+      ..save()
+      ..translate(_px * _tile, _py * _tile)
+      ..rotate(_angle)
+      ..scale(0.4 + 0.6 * _grow);
+    _headPaint.color = _flash > 0 ? palette.errorColor : _color;
+    canvas
+      ..drawPath(_head, _headPaint)
+      ..restore();
+  }
+
+  /// Builds the visible body: from [_offset] along the path to the head.
+  void _tracePath() {
+    final headAt = _offset + arrow.length - 1;
+    final start = arrow.length == 1 ? _offset - _stub : _offset;
+    _path.reset();
+    _pointAt(start);
+    _path.moveTo(_px * _tile, _py * _tile);
+    for (var j = start.floor() + 1; j < headAt; j++) {
+      _pointAt(j.toDouble());
+      _path.lineTo(_px * _tile, _py * _tile);
+    }
+    _pointAt(headAt);
+    _path.lineTo(_px * _tile, _py * _tile);
+  }
+
+  /// Point [s] tiles along the path, in tile units: inside the body it
+  /// follows the cells; past the head it continues straight out; before
+  /// the tail (one-cell arrows only) it extends backward.
+  void _pointAt(double s) {
+    final last = arrow.length - 1;
+    if (s >= last || last == 0) {
+      final e = s - last;
+      _px = _xs[last] + arrow.direction.dCol * e;
+      _py = _ys[last] + arrow.direction.dRow * e;
+      return;
+    }
+    if (s <= 0) {
+      _px = _xs[0];
+      _py = _ys[0];
+      return;
+    }
+    final i = s.floor();
+    final f = s - i;
+    _px = _xs[i] + (_xs[i + 1] - _xs[i]) * f;
+    _py = _ys[i] + (_ys[i + 1] - _ys[i]) * f;
+  }
+
+  /// Slides out along its own track and off the board, then removes
+  /// itself (GP-006). [tiles] is how far the head travels.
+  void flyOut(double tiles) {
+    _flying = true;
+    hinted = false;
+    _bumpLeft = 0;
+    _speed = 10;
+    _flyTarget = _offset + tiles + arrow.length;
+  }
+
+  /// Slides toward the blocker and back, flashing red (GP-007).
   void bump(int cellsToBlocker) {
     if (_flying) return;
-    removeAll(children.whereType<Effect>());
-    position.setFrom(_home);
     _flash = _flashTime;
-    final reach = size.x * (math.max(0, cellsToBlocker - 1) + 0.25);
-    final offset = Vector2(
-      arrow.direction.dCol.toDouble(),
-      arrow.direction.dRow.toDouble(),
-    )..scale(reach);
-    final duration = 0.06 + 0.03 * cellsToBlocker;
-    add(
-      SequenceEffect([
-        MoveEffect.by(offset, EffectController(duration: duration)),
-        MoveEffect.to(_home, EffectController(duration: duration * 1.4)),
-      ]),
-    );
+    _bumpReach = math.max(0, cellsToBlocker - 1) + 0.25;
+    _bumpTime = 0.14 + 0.06 * cellsToBlocker;
+    _bumpLeft = _bumpTime;
   }
 
   /// Flashes without moving: used on the arrow that caused a block.
   void flash() => _flash = _flashTime;
 
   /// Grows in when the arrow comes back (undo, restart).
-  void popIn() {
-    scale.setValues(0.2, 0.2);
-    add(ScaleEffect.to(Vector2.all(1), EffectController(duration: 0.18)));
-  }
+  void popIn() => _grow = 0;
 }

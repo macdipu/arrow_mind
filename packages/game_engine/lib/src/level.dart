@@ -17,14 +17,13 @@ class Level extends Equatable {
 
   /// Reads one entry of a level pack. [number] is its 1-based position.
   factory Level.fromJson(Map<String, Object?> json, {required int number}) {
-    final grid = (json['grid']! as List).cast<String>();
     final rules = json['rules'];
     return Level(
       id: json['id']! as String,
       number: number,
       name: json['name'] as String?,
       difficulty: Difficulty.fromName(json['difficulty'] as String? ?? ''),
-      board: Board.parse(grid),
+      board: Board.fromJson(json),
       rules: rules is Map
           ? GameRules.fromJson(rules.cast<String, Object?>())
           : const GameRules(),
@@ -49,7 +48,7 @@ class Level extends Equatable {
     'id': id,
     if (name != null) 'name': name,
     'difficulty': difficulty.name,
-    'grid': board.toGrid(),
+    ...board.toJson(),
     if (rules != const GameRules()) 'rules': rules.toJson(),
     if (tutorial != null) 'tutorial': tutorial,
     'meta': DifficultyEstimate.of(board).toJson(),

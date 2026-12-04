@@ -7,7 +7,7 @@
 The BRD needs a rendering-independent engine with move validation, a solver for validation, hints and difficulty, and a foundation for procedural levels with duplicate detection.
 
 ## Decision
-**Model.** A `Board` is immutable: dimensions, arrows by id (one cell each), wall cells. `PuzzleSession` wraps a board with lives, moves, mistakes, undo history and status; every action returns a new session plus a `MoveResult`. Blocs hold sessions; Flame only renders them.
+**Model.** A `Board` is immutable: dimensions, arrows by id (one or more cells each since ADR-0006), wall cells. `PuzzleSession` wraps a board with lives, moves, mistakes, undo history and status; every action returns a new session plus a `MoveResult`. Blocs hold sessions; Flame only renders them.
 
 **Monotonicity.** An arrow's path only ever loses blockers when arrows are removed. So a free arrow stays free, and the order of removals never creates a dead end. Consequences:
 - Solver = repeat "remove every free arrow" in waves. Solvable iff the board empties. Arrows left over form a blocking cycle or face a wall. O(waves x arrows x side).

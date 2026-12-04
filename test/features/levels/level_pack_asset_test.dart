@@ -23,8 +23,8 @@ void main() {
 
   test('tutorial levels come first and each teaches one thing', () {
     final tutorials = pack.levels.takeWhile((l) => l.tutorial != null);
-    expect(tutorials, hasLength(6));
-    expect(pack.levels.skip(6).where((l) => l.tutorial != null), isEmpty);
+    expect(tutorials, hasLength(7));
+    expect(pack.levels.skip(7).where((l) => l.tutorial != null), isEmpty);
   });
 
   test('boards fit a phone: at most 8 columns and 10 rows', () {

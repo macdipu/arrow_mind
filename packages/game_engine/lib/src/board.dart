@@ -18,7 +18,7 @@ class Blocker extends Equatable {
   List<Object?> get props => [cell, arrowId];
 }
 
-/// Immutable puzzle board: arrows (one cell each) and walls.
+/// Immutable puzzle board: arrows (paths of one or more cells) and walls.
 class Board extends Equatable {
   Board({
     required this.rows,
@@ -35,12 +35,15 @@ class Board extends Equatable {
       _place(w, _wallMarker);
     }
     for (final a in this.arrows.values) {
+      for (final c in a.tail) {
+        _place(c, a.id);
+      }
       _place(a.cell, a.id);
     }
   }
 
-  /// Parses the ASCII format: `>` `<` `^` `v` arrows, `#` wall, `.` empty.
-  /// Arrow ids follow reading order starting at 0.
+  /// Parses the ASCII format for one-cell arrows: `>` `<` `^` `v` arrows,
+  /// `#` wall, `.` empty. Arrow ids follow reading order starting at 0.
   factory Board.parse(List<String> grid) {
     if (grid.isEmpty) throw const FormatException('empty grid');
     final cols = grid.first.length;
@@ -68,6 +71,23 @@ class Board extends Equatable {
     return Board(rows: grid.length, cols: cols, arrows: arrows, walls: walls);
   }
 
+  /// Reads either the ASCII `grid` or the path format written by [toJson].
+  factory Board.fromJson(Map<String, Object?> json) {
+    final grid = json['grid'];
+    if (grid is List) return Board.parse(grid.cast<String>());
+    final size = (json['size']! as List).cast<int>();
+    final arrows = (json['arrows'] as List? ?? const []).cast<String>();
+    final walls = (json['walls'] as List? ?? const []).cast<String>();
+    return Board(
+      rows: size[0],
+      cols: size[1],
+      arrows: [
+        for (var i = 0; i < arrows.length; i++) Arrow.decode(i, arrows[i]),
+      ],
+      walls: walls.map(Cell.decode),
+    );
+  }
+
   static const _wallMarker = -1;
 
   final int rows;
@@ -86,12 +106,17 @@ class Board extends Equatable {
 
   bool get isEmpty => arrows.isEmpty;
 
+  /// True when some arrow is longer than one cell, so the ASCII grid
+  /// cannot describe the board.
+  bool get hasLongArrows => arrows.values.any((a) => a.tail.isNotEmpty);
+
   bool contains(Cell cell) =>
       cell.row >= 0 && cell.row < rows && cell.col >= 0 && cell.col < cols;
 
   bool isOccupied(Cell cell) => _occupant.containsKey(cell);
 
-  /// Arrow id at [cell], or null for empty cells and walls.
+  /// Id of the arrow covering [cell] (head or body), or null for empty
+  /// cells and walls.
   int? arrowAt(Cell cell) {
     final id = _occupant[cell];
     return id == null || id == _wallMarker ? null : id;
@@ -106,7 +131,8 @@ class Board extends Equatable {
     }
   }
 
-  /// First thing in the way of [arrow], or null if its path is clear.
+  /// First thing in the way of [arrow]'s head, or null if its path is
+  /// clear.
   Blocker? blockerOf(Arrow arrow) {
     for (final c in pathFrom(arrow.cell, arrow.direction)) {
       final id = _occupant[c];
@@ -147,17 +173,44 @@ class Board extends Equatable {
     walls: walls,
   );
 
-  /// Inverse of [Board.parse].
+  /// Same board with ids in reading order of the heads, matching
+  /// [Board.parse] for one-cell boards.
+  Board renumbered() {
+    final sorted = arrows.values.toList()
+      ..sort((a, b) => a.cell.compareTo(b.cell));
+    return Board(
+      rows: rows,
+      cols: cols,
+      arrows: [for (var i = 0; i < sorted.length; i++) sorted[i].withId(i)],
+      walls: walls,
+    );
+  }
+
+  /// ASCII picture. Lossless for one-cell boards (inverse of
+  /// [Board.parse]); body cells of longer arrows show as `o`.
   List<String> toGrid() => [
     for (var r = 0; r < rows; r++)
       [for (var c = 0; c < cols; c++) _symbolAt(Cell(r, c))].join(),
   ];
 
+  /// The readable grid when it is enough, else the path format.
+  Map<String, Object?> toJson() {
+    if (!hasLongArrows) return {'grid': toGrid()};
+    final sorted = _sortedArrows.toList();
+    final wallList = walls.toList()..sort();
+    return {
+      'size': [rows, cols],
+      if (wallList.isNotEmpty) 'walls': [for (final w in wallList) w.encode()],
+      'arrows': [for (final a in sorted) a.encode()],
+    };
+  }
+
   String _symbolAt(Cell cell) {
     final id = _occupant[cell];
     if (id == null) return '.';
     if (id == _wallMarker) return '#';
-    return arrows[id]!.direction.symbol;
+    final arrow = arrows[id]!;
+    return arrow.cell == cell ? arrow.direction.symbol : 'o';
   }
 
   @override
