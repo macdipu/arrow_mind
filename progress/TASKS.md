@@ -112,10 +112,10 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Done when: streak survives restarts and resets after a missed day.
 
 ### T6.2 Statistics (S)
-**TODO**
+**DONE** (2026-12-05), display in T6.4
 - Goal: BRD 9 game statistics.
 - Steps:
-  - [ ] Track per level: attempts, best moves, mistakes; totals: levels won, hints used, play time.
+  - [x] `PlayerStats` (`stats.v1`) + `StatsCubit`: per level attempts, best moves, fewest mistakes; totals wins, losses, arrows cleared, mistakes, hints, play time (clock runs only while the board is live).
   - [ ] Stats section on a new Profile/Rewards page (T6.4).
 
 ### T6.3 Achievements (M)

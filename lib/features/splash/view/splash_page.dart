@@ -7,6 +7,7 @@ import 'package:arrow_mind/features/home/view/home_page.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
+import 'package:arrow_mind/features/stats/cubit/stats_cubit.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/widgets/arrow_mind_logo.dart';
@@ -39,6 +40,7 @@ class _SplashPageState extends State<SplashPage> {
     setState(() => _error = null);
     context.read<ProgressCubit>().load();
     context.read<ActiveGameCubit>().load();
+    context.read<StatsCubit>().load();
     final settings = context.read<SettingsCubit>()..load();
     final audio = context.read<AudioService>();
     final ads = context.read<AdsService>();

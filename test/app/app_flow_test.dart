@@ -3,6 +3,7 @@ import 'package:arrow_mind/data/key_value_store.dart';
 import 'package:arrow_mind/data/level_repository.dart';
 import 'package:arrow_mind/data/models/player_progress.dart';
 import 'package:arrow_mind/data/progress_repository.dart';
+import 'package:arrow_mind/data/stats_repository.dart';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/view/game_page.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
@@ -78,6 +79,10 @@ void main() {
     expect(audio.played, [Sfx.remove, Sfx.win]);
     expect(audio.music, isTrue);
     expect(ProgressRepository(store).load()!.starsFor('t1'), 3);
+    final stats = StatsRepository(store).load()!;
+    expect(stats.wins, 1);
+    expect(stats.forLevel('t1').attempts, 1);
+    expect(stats.forLevel('t1').bestMoves, 1);
 
     await tester.tap(find.byKey(const Key('result_next')));
     await tester.pump();

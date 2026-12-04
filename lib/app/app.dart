@@ -8,11 +8,13 @@ import 'package:arrow_mind/data/level_repository.dart';
 import 'package:arrow_mind/data/models/game_settings.dart';
 import 'package:arrow_mind/data/progress_repository.dart';
 import 'package:arrow_mind/data/settings_repository.dart';
+import 'package:arrow_mind/data/stats_repository.dart';
 import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
 import 'package:arrow_mind/features/splash/view/splash_page.dart';
+import 'package:arrow_mind/features/stats/cubit/stats_cubit.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
@@ -56,6 +58,7 @@ class App extends StatelessWidget {
           BlocProvider(create: (_) => ProgressCubit(ProgressRepository(store))),
           BlocProvider(create: (_) => SettingsCubit(SettingsRepository(store))),
           BlocProvider(create: (_) => LevelPackCubit(levels)),
+          BlocProvider(create: (_) => StatsCubit(StatsRepository(store))),
           BlocProvider(
             create: (_) => ActiveGameCubit(ActiveGameRepository(store)),
           ),

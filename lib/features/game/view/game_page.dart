@@ -14,6 +14,7 @@ import 'package:arrow_mind/features/game/widgets/result_dialog.dart';
 import 'package:arrow_mind/features/game/widgets/tutorial_banner.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
+import 'package:arrow_mind/features/stats/cubit/stats_cubit.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
@@ -100,6 +101,11 @@ class _GameViewState extends State<GameView> {
   // Created once so rebuilds never restart the game.
   ArrowMindGame? _game;
   late final AppLifecycleListener _lifecycle;
+
+  // Statistics (T6.2): time counts only while actually playing.
+  late final StatsCubit _stats = context.read<StatsCubit>();
+  final Stopwatch _playClock = Stopwatch();
+  GameState? _seen;
   bool _pauseOpen = false;
 
   Level get _level => widget.page.level;
@@ -117,6 +123,7 @@ class _GameViewState extends State<GameView> {
 
   @override
   void dispose() {
+    _flushPlayTime();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -164,6 +171,32 @@ class _GameViewState extends State<GameView> {
     Navigator.of(context).pop();
   }
 
+  /// Counts attempts and hints, and runs the play clock while the board
+  /// is live (not paused, not over).
+  void _track(BuildContext context, GameState state) {
+    final prev = _seen;
+    _seen = state;
+    final session = state.session;
+    if (session == null) return;
+    if (prev == null || prev.attempt != state.attempt) {
+      unawaited(_stats.attemptStarted(_level.id));
+    } else if (session.hintsUsed > (prev.session?.hintsUsed ?? 0)) {
+      unawaited(_stats.hintUsed());
+    }
+    if (state.isPlaying) {
+      _playClock.start();
+    } else {
+      _flushPlayTime();
+    }
+  }
+
+  void _flushPlayTime() {
+    if (!_playClock.isRunning && _playClock.elapsed == Duration.zero) return;
+    _playClock.stop();
+    unawaited(_stats.addPlayTime(_playClock.elapsed));
+    _playClock.reset();
+  }
+
   bool get _vibrate => context.read<SettingsCubit>().state.vibration;
 
   AudioService get _audio => context.read<AudioService>();
@@ -172,9 +205,11 @@ class _GameViewState extends State<GameView> {
     final haptics = _vibrate ? context.read<HapticsService>() : null;
     switch (state.feedback?.result) {
       case ArrowRemoved():
+        unawaited(_stats.arrowCleared());
         _audio.play(Sfx.remove);
         haptics?.tap();
       case ArrowBlocked():
+        unawaited(_stats.mistakeMade());
         _audio.play(Sfx.block);
         haptics?.mistake();
       case MoveIgnored() || null:
@@ -189,6 +224,13 @@ class _GameViewState extends State<GameView> {
       case SessionStatus.playing:
         return;
       case SessionStatus.won:
+        unawaited(
+          _stats.attemptWon(
+            _level.id,
+            moves: session.moves,
+            mistakes: session.mistakes,
+          ),
+        );
         _audio.play(Sfx.win);
         if (_vibrate) context.read<HapticsService>().success();
         final stars = Rewards.stars(
@@ -219,6 +261,7 @@ class _GameViewState extends State<GameView> {
         if (!mounted) return;
         _onResult(action);
       case SessionStatus.lost:
+        unawaited(_stats.attemptLost());
         _audio.play(Sfx.lose);
         await Future<void>.delayed(const Duration(milliseconds: 350));
         await _showFail();
@@ -363,6 +406,7 @@ class _GameViewState extends State<GameView> {
               a.session != b.session || a.revived != b.revived,
           listener: _persist,
         ),
+        BlocListener<GameBloc, GameState>(listener: _track),
         BlocListener<GameBloc, GameState>(
           listenWhen: (a, b) => a.feedback != b.feedback && b.feedback != null,
           listener: _onFeedback,
