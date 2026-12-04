@@ -1,7 +1,6 @@
-# CLAUDE.md: New Game development harness
+# CLAUDE.md: ArrowMind development harness
 
 Instructions for any coding agent (Claude Code, Codex, Cursor...) working in this repo. `AGENTS.md` points here.
-`new_game` / `New Game` / `NewGame` / `newGame` are placeholder tokens: `scripts/create_game.sh` replaces them when a game is created (see §8).
 
 ## 0. Start and end of EVERY session (multi-machine tracking)
 Work happens on several machines. Git is the shared memory. Never rely on local-only notes.
@@ -22,7 +21,7 @@ Work happens on several machines. Git is the shared memory. Never rely on local-
 **Commit rules:** Conventional Commits (`feat(engine): ...`, `fix(game): ...`, `docs: ...`, `chore: ...`). **No AI attribution of any kind**: no `Co-Authored-By: Claude`, no "Generated with Claude Code", no session links. Never commit secrets (see §5).
 
 ## 1. Project
-A Flutter + Flame mobile game. Android first (iOS folder kept). Package `com.chowdhuryelab.new_game`.
+ArrowMind: an arrow-removal logic puzzle (Flutter + Flame). Spec: `docs/BRD.md`. Android first (iOS folder kept). Package `com.chowdhuryelab.arrow_mind`.
 Read before building features: `docs/adr/`, and `docs/GAME_DESIGN.md` once it exists.
 
 ## 2. Commands
@@ -68,9 +67,3 @@ Flutter is managed by fvm. An old Dart at `C:\tools\dart-sdk` may be on PATH and
 - Names: `*_bloc.dart`, `*_event.dart`, `*_state.dart`, `*_cubit.dart`, `*_component.dart`, `*_page.dart`, `*_repository.dart`, `*_service.dart`.
 - Comments explain why, not what.
 
-## 8. Template (this section is removed in created games)
-This repo is **flutter_game_template**: every new game starts here. Do not build a real game in it.
-- New game: `bash scripts/create_game.sh <snake_name> "<Display Name>"` creates `../<snake_name>` with names replaced, fresh `progress/`, checks run and a first commit.
-- Keep the placeholder tokens (`new_game`, `New Game`, `NewGame`, `newGame`) intact; the script relies on them. Any new file or path that carries the game name must use them, and paths must be added to the `mv` list in `create_game.sh`.
-- Improve shared things here (harness, scripts, skill, engine layout, common services); created games do not update automatically.
-- After changing the template, test it: `bash scripts/create_game.sh tmp_game "Tmp Game" <scratch dir>`, then delete the result.

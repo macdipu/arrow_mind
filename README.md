@@ -1,11 +1,14 @@
-# flutter_game_template
+# ArrowMind
 
-Starting point for every Flutter + Flame game: bloc + flame_bloc skeleton, pure Dart `game_engine` package, agent harness (`CLAUDE.md`, `progress/`), quality scripts and the flutter-flame-games skill.
+Think Smart. Clear the Grid. An arrow-removal logic puzzle for Android (iOS later), built with Flutter + Flame.
 
-Create a game:
+- Product spec: `docs/BRD.md`. Concrete rules: `docs/GAME_DESIGN.md`. Decisions: `docs/adr/`.
+- Rules, solver and generator: pure Dart package `packages/game_engine`.
+- Levels: `assets/levels/pack_01.json`, built by `bash scripts/dart.sh run tool/gen_levels.dart`.
+- Agent and contributor rules: `CLAUDE.md`.
 
 ```bash
-bash scripts/create_game.sh gem_drop "Gem Drop"   # -> ../gem_drop, package com.chowdhuryelab.gem_drop
+flutter pub get && bash scripts/dart.sh pub get -C packages/game_engine
+bash scripts/check.sh
+flutter run --dart-define-from-file=config/dev.json
 ```
-
-See `CLAUDE.md` for the rules every game follows.
