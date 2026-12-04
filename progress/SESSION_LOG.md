@@ -21,3 +21,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-05 02:28 · machine: chowdhury · branch: main@bff30d3
 - **Summary:** Accessibility, privacy site, win/fail fx, resume, goldens, icon+splash
 - **Next:** M6 retention features; owner: Pages, target age, low-end profiling, T5.1 sign-off
+
+### 2026-12-05 02:45 · machine: chowdhury · branch: main@269a315
+- **Summary:** Daily streaks, stats, achievements, rewards screen
+- **Next:** T6.5 difficulty modes, T6.6 themes, T6.7 pack 2
