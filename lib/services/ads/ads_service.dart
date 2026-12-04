@@ -15,14 +15,29 @@ abstract interface class AdsService {
 
   /// Banner for menu screens; never used on the game screen.
   Widget banner();
+
+  /// True where consent rules (e.g. GDPR) require a way to change the ad
+  /// consent choice later; Settings then shows "Ad privacy choices".
+  bool get privacyOptionsRequired;
+
+  /// Opens the consent form so the player can change their choice.
+  Future<void> showPrivacyOptions();
 }
 
 /// Test double: [nextReward] decides what [showRewarded] returns.
 class FakeAdsService implements AdsService {
-  FakeAdsService({this.nextReward = true, this.rewardedReady = true});
+  FakeAdsService({
+    this.nextReward = true,
+    this.rewardedReady = true,
+    this.privacyOptionsRequired = false,
+  });
 
   bool nextReward;
   int shown = 0;
+  int privacyShown = 0;
+
+  @override
+  bool privacyOptionsRequired;
 
   @override
   bool rewardedReady;
@@ -38,4 +53,7 @@ class FakeAdsService implements AdsService {
 
   @override
   Widget banner() => const SizedBox.shrink(key: Key('fake_banner'));
+
+  @override
+  Future<void> showPrivacyOptions() async => privacyShown++;
 }

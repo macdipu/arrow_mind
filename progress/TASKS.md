@@ -201,7 +201,10 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
   - [ ] Version bump policy: `pubspec.yaml` version + `AppInfo.version` (test enforces match).
 
 ### T8.2 Privacy policy and terms hosting (S)
-**TODO**
+**BLOCKED** (owner) — code done 2026-12-05.
+- Done: `site/` (index, privacy, terms; AdMob, UMP consent, advertising ID, local-only progress), `.github/workflows/pages.yml`, Settings opens the pages via `LinkService` (in-app summary as fallback), "Ad privacy choices" entry when UMP requires it, Android `<queries>` for https. Browser launch verified on emulator.
+- Owner: push, then repo Settings > Pages > Source: GitHub Actions; check https://macdipu.github.io/arrow_mind/privacy.html loads. If the repo stays private, Pages needs a paid plan or a separate public repo.
+- Owner: decide Play target age group (BRD says all ages). Under-13 means Families policy and child-directed ad settings; update privacy.html "Children" section.
 - Static `site/` page + GitHub Pages workflow; Settings links open it (`url_launcher`); text matches actual data use (update after T7.x).
 - Decided: GitHub Pages (github.io).
 

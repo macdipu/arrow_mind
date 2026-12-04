@@ -12,6 +12,10 @@ class GoogleAdsService implements AdsService {
   RewardedAd? _rewarded;
   bool _canRequest = false;
   bool _loading = false;
+  bool _privacyRequired = false;
+
+  @override
+  bool get privacyOptionsRequired => _privacyRequired;
 
   @override
   bool get rewardedReady => _rewarded != null;
@@ -28,6 +32,10 @@ class GoogleAdsService implements AdsService {
     );
     await consent.future.timeout(const Duration(seconds: 10), onTimeout: () {});
     _canRequest = await ConsentInformation.instance.canRequestAds();
+    _privacyRequired =
+        await ConsentInformation.instance
+            .getPrivacyOptionsRequirementStatus() ==
+        PrivacyOptionsRequirementStatus.required;
     if (!_canRequest) return;
     await MobileAds.instance.initialize();
     _loadRewarded();
@@ -73,6 +81,14 @@ class GoogleAdsService implements AdsService {
     );
     await ad.show(onUserEarnedReward: (_, _) => earned = true);
     return await done.future;
+  }
+
+  @override
+  Future<void> showPrivacyOptions() async {
+    final done = Completer<void>();
+    await ConsentForm.showPrivacyOptionsForm((_) => done.complete());
+    await done.future;
+    _canRequest = await ConsentInformation.instance.canRequestAds();
   }
 
   @override

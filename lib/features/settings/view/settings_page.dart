@@ -1,6 +1,8 @@
 import 'package:arrow_mind/app/app_info.dart';
 import 'package:arrow_mind/data/models/game_settings.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
+import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/services/link_service.dart';
 import 'package:arrow_mind/widgets/game_ui/game_button.dart';
 import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:arrow_mind/widgets/game_ui/game_panel.dart';
@@ -13,14 +15,21 @@ import 'package:material_ui/material_ui.dart';
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
+  // Shown when no browser opens the hosted pages; keep in step with
+  // site/privacy.html and site/terms.html.
   static const _privacy =
-      'ArrowMind works fully offline. Your progress and settings are stored '
-      'only on this device. The game collects no personal data and needs no '
-      'account.';
+      'ArrowMind needs no account. Your progress and settings are stored '
+      'only on this device. The game shows ads from Google AdMob, which may '
+      'use your device advertising ID and IP address to show and measure '
+      'ads; where the law requires it, we ask for your consent first and '
+      'you can change it under "Ad privacy choices". Full policy: '
+      'macdipu.github.io/arrow_mind/privacy.html';
 
   static const _terms =
       'ArrowMind is provided for personal entertainment. Coins and hints are '
-      'in-game items with no real-money value and cannot be exchanged.';
+      'in-game items with no real-money value and cannot be exchanged. '
+      'Watching ads is always optional. Full terms: '
+      'macdipu.github.io/arrow_mind/terms.html';
 
   @override
   Widget build(BuildContext context) {
@@ -104,8 +113,9 @@ class SettingsPage extends StatelessWidget {
                             ListTile(
                               leading: const Icon(Icons.privacy_tip_rounded),
                               title: const Text('Privacy policy'),
-                              onTap: () => _showText(
+                              onTap: () => _openOrShow(
                                 context,
+                                AppInfo.privacyUrl,
                                 'Privacy policy',
                                 _privacy,
                               ),
@@ -113,12 +123,24 @@ class SettingsPage extends StatelessWidget {
                             ListTile(
                               leading: const Icon(Icons.description_rounded),
                               title: const Text('Terms and conditions'),
-                              onTap: () => _showText(
+                              onTap: () => _openOrShow(
                                 context,
+                                AppInfo.termsUrl,
                                 'Terms and conditions',
                                 _terms,
                               ),
                             ),
+                            if (context
+                                .read<AdsService>()
+                                .privacyOptionsRequired)
+                              ListTile(
+                                key: const Key('settings_ad_privacy'),
+                                leading: const Icon(Icons.shield_rounded),
+                                title: const Text('Ad privacy choices'),
+                                onTap: () => context
+                                    .read<AdsService>()
+                                    .showPrivacyOptions(),
+                              ),
                             const ListTile(
                               leading: Icon(Icons.info_rounded),
                               title: Text('Version'),
@@ -136,6 +158,18 @@ class SettingsPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Opens the hosted page; falls back to the short in-app text offline
+  /// or when no browser is installed.
+  Future<void> _openOrShow(
+    BuildContext context,
+    Uri url,
+    String title,
+    String body,
+  ) async {
+    if (await context.read<LinkService>().open(url)) return;
+    if (context.mounted) await _showText(context, title, body);
   }
 
   Future<void> _showText(BuildContext context, String title, String body) =>

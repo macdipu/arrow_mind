@@ -8,6 +8,7 @@ import 'package:arrow_mind/features/game/view/game_page.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
+import 'package:arrow_mind/services/link_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
@@ -20,12 +21,14 @@ void main() {
   late FakeHapticsService haptics;
   late FakeAudioService audio;
   late FakeAdsService ads;
+  late FakeLinkService links;
 
   setUp(() {
     store = InMemoryKeyValueStore();
     haptics = FakeHapticsService();
     audio = FakeAudioService();
     ads = FakeAdsService();
+    links = FakeLinkService(result: false);
   });
 
   Future<void> boot(WidgetTester tester) async {
@@ -36,6 +39,7 @@ void main() {
         haptics: haptics,
         audio: audio,
         ads: ads,
+        links: links,
         splashDuration: Duration.zero,
       ),
     );
@@ -160,7 +164,26 @@ void main() {
     expect(store.values['settings.v1'], contains('"vibration":false'));
     await tester.tap(find.text('Privacy policy'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('fully offline'), findsOneWidget);
+    // No browser: the short in-app text, which mentions ads truthfully.
+    expect(find.textContaining('Google AdMob'), findsOneWidget);
+    expect(links.opened.single.path, '/arrow_mind/privacy.html');
+  });
+
+  testWidgets('legal links open the hosted pages; ad privacy when required', (
+    tester,
+  ) async {
+    links = FakeLinkService();
+    ads = FakeAdsService(privacyOptionsRequired: true);
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terms and conditions'));
+    await tester.pumpAndSettle();
+    expect(links.opened.single.toString(), endsWith('/terms.html'));
+    expect(find.byType(Dialog), findsNothing);
+    await tester.tap(find.byKey(const Key('settings_ad_privacy')));
+    await tester.pump();
+    expect(ads.privacyShown, 1);
   });
 
   testWidgets('screen readers find each arrow and can remove it', (

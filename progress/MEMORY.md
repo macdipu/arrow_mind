@@ -33,4 +33,5 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Owner wants dense boards and a "game, not app" look (2026-12-05). We adopted dense fill and thin single-ink lines as genre conventions, with our own colours, buttons and HUD (ADR-0007); the BRD forbids resembling the reference game.
 
 ## Open questions
+- Play target age group: BRD audience is "all ages". If under-13 is included, AdMob needs child-directed settings and the policy changes (T8.2).
 - Firebase analytics and Crashlytics: yes or no (T7.3).

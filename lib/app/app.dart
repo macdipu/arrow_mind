@@ -14,6 +14,7 @@ import 'package:arrow_mind/features/splash/view/splash_page.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
+import 'package:arrow_mind/services/link_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +27,7 @@ class App extends StatelessWidget {
     required this.audio,
     required this.ads,
     this.haptics = const DeviceHapticsService(),
+    this.links = const DeviceLinkService(),
     this.splashDuration = const Duration(milliseconds: 900),
     super.key,
   });
@@ -35,6 +37,7 @@ class App extends StatelessWidget {
   final AudioService audio;
   final AdsService ads;
   final HapticsService haptics;
+  final LinkService links;
   final Duration splashDuration;
 
   @override
@@ -44,6 +47,7 @@ class App extends StatelessWidget {
         RepositoryProvider<HapticsService>.value(value: haptics),
         RepositoryProvider<AudioService>.value(value: audio),
         RepositoryProvider<AdsService>.value(value: ads),
+        RepositoryProvider<LinkService>.value(value: links),
       ],
       child: MultiBlocProvider(
         providers: [
