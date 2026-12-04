@@ -1,0 +1,80 @@
+import 'package:arrow_mind/data/key_value_store.dart';
+import 'package:arrow_mind/data/models/player_progress.dart';
+import 'package:arrow_mind/data/progress_repository.dart';
+import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
+import 'package:arrow_mind/features/progress/progression.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart';
+
+import '../../helpers/test_pack.dart';
+
+void main() {
+  late InMemoryKeyValueStore store;
+  late ProgressRepository repo;
+
+  setUp(() {
+    store = InMemoryKeyValueStore();
+    repo = ProgressRepository(store);
+  });
+
+  blocTest<ProgressCubit, PlayerProgress>(
+    'load restores saved progress',
+    setUp: () => repo.save(const PlayerProgress(coins: 7)),
+    build: () => ProgressCubit(repo),
+    act: (c) => c.load(),
+    expect: () => [const PlayerProgress(coins: 7)],
+  );
+
+  test('a win pays coins once and saves immediately', () async {
+    final cubit = ProgressCubit(repo);
+    expect(await cubit.recordWin('a', 2), 20);
+    expect(await cubit.recordWin('a', 2), 0);
+    expect(await cubit.recordWin('a', 1), 0);
+    expect(cubit.state.starsFor('a'), 2);
+    expect(await cubit.recordWin('a', 3), 10);
+    expect(repo.load(), cubit.state);
+    expect(cubit.state.coins, 30);
+  });
+
+  test('hints use free hints first, then coins, then refuse', () async {
+    final cubit = ProgressCubit(repo)
+      ..emit(const PlayerProgress(freeHints: 1, coins: Rewards.hintCost));
+    expect(cubit.canAffordHint, isTrue);
+    expect(await cubit.spendHint(), isTrue);
+    expect(cubit.state.freeHints, 0);
+    expect(cubit.state.coins, Rewards.hintCost);
+    expect(await cubit.spendHint(), isTrue);
+    expect(cubit.state.coins, 0);
+    expect(cubit.canAffordHint, isFalse);
+    expect(await cubit.spendHint(), isFalse);
+  });
+
+  test('daily win pays once per day', () async {
+    final cubit = ProgressCubit(repo);
+    expect(await cubit.recordDailyWin('daily-1'), Rewards.dailyCoins);
+    expect(await cubit.recordDailyWin('daily-1'), 0);
+    expect(cubit.state.freeHints, PlayerProgress.startingHints + 1);
+  });
+
+  group('progression', () {
+    final pack = testPack();
+
+    test('first level open, next unlocks on win', () {
+      const fresh = PlayerProgress();
+      expect(fresh.isUnlocked(pack, 0), isTrue);
+      expect(fresh.isUnlocked(pack, 1), isFalse);
+      expect(fresh.continueIndex(pack), 0);
+      const one = PlayerProgress(bestStars: {'t1': 1});
+      expect(one.isUnlocked(pack, 1), isTrue);
+      expect(one.isUnlocked(pack, 2), isFalse);
+      expect(one.continueIndex(pack), 1);
+      expect(one.completedCount(pack), 1);
+    });
+
+    test('continue points at the last level when all are done', () {
+      const all = PlayerProgress(bestStars: {'t1': 3, 't2': 3, 't3': 3});
+      expect(all.continueIndex(pack), 2);
+    });
+  });
+}

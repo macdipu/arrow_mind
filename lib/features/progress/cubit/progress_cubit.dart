@@ -1,0 +1,62 @@
+import 'package:arrow_mind/data/models/player_progress.dart';
+import 'package:arrow_mind/data/progress_repository.dart';
+import 'package:bloc/bloc.dart';
+import 'package:game_engine/game_engine.dart';
+
+/// Owns the player's saved progress. Every change is persisted at once so
+/// a crash or kill never loses a win (BRD 10).
+class ProgressCubit extends Cubit<PlayerProgress> {
+  ProgressCubit(this._repository) : super(const PlayerProgress());
+
+  final ProgressRepository _repository;
+
+  void load() => emit(_repository.load() ?? const PlayerProgress());
+
+  /// Records a pack level win and returns the coins earned.
+  Future<int> recordWin(String levelId, int stars) async {
+    final previous = state.starsFor(levelId);
+    final coins = Rewards.coinsFor(stars: stars, previousBest: previous);
+    if (stars <= previous) return 0;
+    await _save(
+      state.copyWith(
+        bestStars: {...state.bestStars, levelId: stars},
+        coins: state.coins + coins,
+      ),
+    );
+    return coins;
+  }
+
+  /// Records a daily challenge win; pays once per day. Returns coins earned.
+  Future<int> recordDailyWin(String dailyId) async {
+    if (state.dailyWins.contains(dailyId)) return 0;
+    await _save(
+      state.copyWith(
+        dailyWins: {...state.dailyWins, dailyId},
+        coins: state.coins + Rewards.dailyCoins,
+        freeHints: state.freeHints + 1,
+      ),
+    );
+    return Rewards.dailyCoins;
+  }
+
+  bool get canAffordHint =>
+      state.freeHints > 0 || state.coins >= Rewards.hintCost;
+
+  /// Pays for one hint: a free hint first, else coins. False if neither.
+  Future<bool> spendHint() async {
+    if (state.freeHints > 0) {
+      await _save(state.copyWith(freeHints: state.freeHints - 1));
+      return true;
+    }
+    if (state.coins >= Rewards.hintCost) {
+      await _save(state.copyWith(coins: state.coins - Rewards.hintCost));
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> _save(PlayerProgress next) async {
+    emit(next);
+    await _repository.save(next);
+  }
+}

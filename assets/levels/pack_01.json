@@ -1,0 +1,1545 @@
+{
+  "id": "pack_01",
+  "name": "First Steps",
+  "version": 1,
+  "levels": [
+    {
+      "id": "p1-001",
+      "name": "First Flight",
+      "difficulty": "beginner",
+      "grid": [
+        ".^.",
+        "<..",
+        "..v"
+      ],
+      "rules": {
+        "maxLives": 0,
+        "mistakePenalty": 1,
+        "undoLimit": -1
+      },
+      "tutorial": "Tap an arrow. It flies off the way it points.",
+      "meta": {
+        "arrows": 3,
+        "depth": 1,
+        "initiallyFree": 3,
+        "score": 4.5
+      }
+    },
+    {
+      "id": "p1-002",
+      "name": "In the Way",
+      "difficulty": "beginner",
+      "grid": [
+        ">.v",
+        "...",
+        "^.."
+      ],
+      "rules": {
+        "maxLives": 0,
+        "mistakePenalty": 1,
+        "undoLimit": -1
+      },
+      "tutorial": "Arrows can't pass each other. Clear the way first.",
+      "meta": {
+        "arrows": 3,
+        "depth": 3,
+        "initiallyFree": 1,
+        "score": 17.17
+      }
+    },
+    {
+      "id": "p1-003",
+      "name": "Order Matters",
+      "difficulty": "beginner",
+      "grid": [
+        ">..v",
+        ".<..",
+        "^...",
+        "..>."
+      ],
+      "rules": {
+        "maxLives": 0,
+        "mistakePenalty": 1,
+        "undoLimit": -1
+      },
+      "tutorial": "Read the board, then free the front arrows first.",
+      "meta": {
+        "arrows": 5,
+        "depth": 3,
+        "initiallyFree": 3,
+        "score": 15.5
+      }
+    },
+    {
+      "id": "p1-004",
+      "name": "Three Hearts",
+      "difficulty": "beginner",
+      "grid": [
+        "v<..",
+        "..^.",
+        ">..v",
+        ".^.."
+      ],
+      "tutorial": "A blocked tap costs a heart. Lose all three and you retry.",
+      "meta": {
+        "arrows": 6,
+        "depth": 5,
+        "initiallyFree": 2,
+        "score": 24.67
+      }
+    },
+    {
+      "id": "p1-005",
+      "name": "Walls",
+      "difficulty": "beginner",
+      "grid": [
+        ">.v.",
+        ".#.#",
+        "v.<.",
+        "..>."
+      ],
+      "tutorial": "Dark tiles are walls. They never move.",
+      "meta": {
+        "arrows": 5,
+        "depth": 4,
+        "initiallyFree": 2,
+        "score": 20.5
+      }
+    },
+    {
+      "id": "p1-006",
+      "name": "Bright Idea",
+      "difficulty": "beginner",
+      "grid": [
+        ".<...",
+        ">..^.",
+        ".^.v.",
+        "..>..",
+        "^...<"
+      ],
+      "tutorial": "Stuck? The bulb shows a safe arrow, but costs a star.",
+      "meta": {
+        "arrows": 8,
+        "depth": 4,
+        "initiallyFree": 4,
+        "score": 21.0
+      }
+    },
+    {
+      "id": "p1-007",
+      "difficulty": "easy",
+      "grid": [
+        "<^.^<",
+        "#...>",
+        "....>",
+        "<<<.^",
+        "....."
+      ],
+      "meta": {
+        "arrows": 10,
+        "depth": 3,
+        "initiallyFree": 6,
+        "score": 18.0
+      }
+    },
+    {
+      "id": "p1-008",
+      "difficulty": "easy",
+      "grid": [
+        "<<v<#",
+        "....<",
+        "v>...",
+        "...v.",
+        ".>.>>"
+      ],
+      "meta": {
+        "arrows": 11,
+        "depth": 3,
+        "initiallyFree": 6,
+        "score": 19.05
+      }
+    },
+    {
+      "id": "p1-009",
+      "difficulty": "easy",
+      "grid": [
+        "^<^.>",
+        "<<...",
+        ".^..>",
+        ".....",
+        "#>vv^"
+      ],
+      "meta": {
+        "arrows": 12,
+        "depth": 3,
+        "initiallyFree": 7,
+        "score": 19.17
+      }
+    },
+    {
+      "id": "p1-010",
+      "difficulty": "easy",
+      "grid": [
+        "...^.",
+        ".^.<.",
+        "..>^v",
+        "..v..",
+        "<.v.."
+      ],
+      "meta": {
+        "arrows": 9,
+        "depth": 4,
+        "initiallyFree": 5,
+        "score": 20.94
+      }
+    },
+    {
+      "id": "p1-011",
+      "difficulty": "easy",
+      "grid": [
+        ".....",
+        ".v...",
+        ".v...",
+        "<>^^>",
+        ">vvv>"
+      ],
+      "meta": {
+        "arrows": 12,
+        "depth": 4,
+        "initiallyFree": 8,
+        "score": 21.33
+      }
+    },
+    {
+      "id": "p1-012",
+      "difficulty": "easy",
+      "grid": [
+        "^^v..",
+        "..>.>",
+        "..v..",
+        "<v<..",
+        "..>vv"
+      ],
+      "meta": {
+        "arrows": 12,
+        "depth": 4,
+        "initiallyFree": 7,
+        "score": 22.17
+      }
+    },
+    {
+      "id": "p1-013",
+      "difficulty": "easy",
+      "grid": [
+        "..^..",
+        "..^>.",
+        "<<v^<",
+        ".>v..",
+        "v.>.."
+      ],
+      "meta": {
+        "arrows": 12,
+        "depth": 4,
+        "initiallyFree": 5,
+        "score": 23.83
+      }
+    },
+    {
+      "id": "p1-014",
+      "difficulty": "easy",
+      "grid": [
+        ".....",
+        ".v<..",
+        ".v<.>",
+        ">v.>^",
+        "#...."
+      ],
+      "meta": {
+        "arrows": 9,
+        "depth": 4,
+        "initiallyFree": 2,
+        "score": 24.28
+      }
+    },
+    {
+      "id": "p1-015",
+      "difficulty": "easy",
+      "grid": [
+        "^<<#^",
+        "..^.^",
+        ".<..^",
+        "v<...",
+        "<^>v."
+      ],
+      "meta": {
+        "arrows": 14,
+        "depth": 4,
+        "initiallyFree": 5,
+        "score": 25.43
+      }
+    },
+    {
+      "id": "p1-016",
+      "difficulty": "easy",
+      "grid": [
+        ".v...",
+        "v<>..",
+        ".>^..",
+        ".....",
+        ".>^.>"
+      ],
+      "meta": {
+        "arrows": 9,
+        "depth": 5,
+        "initiallyFree": 3,
+        "score": 26.17
+      }
+    },
+    {
+      "id": "p1-017",
+      "difficulty": "easy",
+      "grid": [
+        "v....",
+        ".>>^^",
+        ".^...",
+        ">>vv^",
+        "...>."
+      ],
+      "meta": {
+        "arrows": 12,
+        "depth": 5,
+        "initiallyFree": 4,
+        "score": 27.67
+      }
+    },
+    {
+      "id": "p1-018",
+      "difficulty": "easy",
+      "grid": [
+        "..>^>",
+        ".^^..",
+        "..^^.",
+        "<.^v<",
+        ".v.v."
+      ],
+      "meta": {
+        "arrows": 13,
+        "depth": 6,
+        "initiallyFree": 6,
+        "score": 29.88
+      }
+    },
+    {
+      "id": "p1-019",
+      "difficulty": "easy",
+      "grid": [
+        ".<<.>",
+        ".<^..",
+        "..>v^",
+        "vv<<.",
+        "..^.."
+      ],
+      "meta": {
+        "arrows": 13,
+        "depth": 6,
+        "initiallyFree": 5,
+        "score": 30.65
+      }
+    },
+    {
+      "id": "p1-020",
+      "difficulty": "easy",
+      "grid": [
+        ">.>^>",
+        "^<^<<",
+        "....>",
+        "..#..",
+        "....."
+      ],
+      "meta": {
+        "arrows": 10,
+        "depth": 7,
+        "initiallyFree": 3,
+        "score": 33.0
+      }
+    },
+    {
+      "id": "p1-021",
+      "difficulty": "medium",
+      "grid": [
+        "..<.^.",
+        ".....>",
+        "#.^...",
+        "..vv.>",
+        "<<<>^>",
+        "<<>vvv"
+      ],
+      "meta": {
+        "arrows": 19,
+        "depth": 4,
+        "initiallyFree": 10,
+        "score": 26.24
+      }
+    },
+    {
+      "id": "p1-022",
+      "difficulty": "medium",
+      "grid": [
+        "<^^^>>",
+        "^....^",
+        "<.v..>",
+        "<#.>.v",
+        "#.>>.>",
+        "vvvv>>"
+      ],
+      "meta": {
+        "arrows": 23,
+        "depth": 4,
+        "initiallyFree": 14,
+        "score": 27.41
+      }
+    },
+    {
+      "id": "p1-023",
+      "difficulty": "medium",
+      "grid": [
+        "...>v.>",
+        ".......",
+        "..>.>^v",
+        "<^vv<<>",
+        ".v..<v.",
+        ".....v."
+      ],
+      "meta": {
+        "arrows": 18,
+        "depth": 5,
+        "initiallyFree": 9,
+        "score": 29.0
+      }
+    },
+    {
+      "id": "p1-024",
+      "difficulty": "medium",
+      "grid": [
+        "^^^..>",
+        "^.^..>",
+        "^<^<^>",
+        "....^^",
+        "......",
+        "<vv<.."
+      ],
+      "meta": {
+        "arrows": 19,
+        "depth": 5,
+        "initiallyFree": 10,
+        "score": 29.24
+      }
+    },
+    {
+      "id": "p1-025",
+      "difficulty": "medium",
+      "grid": [
+        "#^>^^^",
+        "<....>",
+        ".^v...",
+        "<.<v>>",
+        ".^<v.v",
+        "...v.>"
+      ],
+      "meta": {
+        "arrows": 20,
+        "depth": 5,
+        "initiallyFree": 10,
+        "score": 30.0
+      }
+    },
+    {
+      "id": "p1-026",
+      "difficulty": "medium",
+      "grid": [
+        "^^^^^<",
+        "<.^.^.",
+        "<.>v.>",
+        "<..v.#",
+        "<v.v.>",
+        "^vvv#v"
+      ],
+      "meta": {
+        "arrows": 24,
+        "depth": 5,
+        "initiallyFree": 15,
+        "score": 30.75
+      }
+    },
+    {
+      "id": "p1-027",
+      "difficulty": "medium",
+      "grid": [
+        "^.^..^",
+        "^<>..>",
+        ".^>..>",
+        "^v.vv<",
+        "<<<...",
+        ".v<..^"
+      ],
+      "meta": {
+        "arrows": 21,
+        "depth": 5,
+        "initiallyFree": 9,
+        "score": 31.21
+      }
+    },
+    {
+      "id": "p1-028",
+      "difficulty": "medium",
+      "grid": [
+        ".^.^>>^",
+        "<<.>..>",
+        "<.^^...",
+        "<<.^..v",
+        "....v.>",
+        "vv^<<.v"
+      ],
+      "meta": {
+        "arrows": 24,
+        "depth": 5,
+        "initiallyFree": 12,
+        "score": 32.0
+      }
+    },
+    {
+      "id": "p1-029",
+      "difficulty": "medium",
+      "grid": [
+        "<<>^>^>",
+        "<^^^v<.",
+        "<<..>.>",
+        "..#..v>",
+        ".v....>",
+        ".v.#v>>"
+      ],
+      "meta": {
+        "arrows": 25,
+        "depth": 5,
+        "initiallyFree": 12,
+        "score": 32.7
+      }
+    },
+    {
+      "id": "p1-030",
+      "difficulty": "medium",
+      "grid": [
+        "<^>^>>",
+        "v^..>>",
+        "<^<.>>",
+        "<#^.>>",
+        "v<.>^>",
+        "<.v..#"
+      ],
+      "meta": {
+        "arrows": 26,
+        "depth": 5,
+        "initiallyFree": 12,
+        "score": 33.38
+      }
+    },
+    {
+      "id": "p1-031",
+      "difficulty": "medium",
+      "grid": [
+        "<.<^..^",
+        "......^",
+        "<.<....",
+        "^v^v<<^",
+        ".v.<...",
+        ".v.vv.."
+      ],
+      "meta": {
+        "arrows": 19,
+        "depth": 6,
+        "initiallyFree": 7,
+        "score": 33.82
+      }
+    },
+    {
+      "id": "p1-032",
+      "difficulty": "medium",
+      "grid": [
+        "<^.^<^#",
+        "^...<>>",
+        "<^^.^<>",
+        "...#^..",
+        "..vv>>>",
+        "v...v^v"
+      ],
+      "meta": {
+        "arrows": 25,
+        "depth": 6,
+        "initiallyFree": 14,
+        "score": 34.9
+      }
+    },
+    {
+      "id": "p1-033",
+      "difficulty": "medium",
+      "grid": [
+        "<^.^^>>",
+        "<<.^<^.",
+        "<<..<.#",
+        "^.....#",
+        "<^.^^.<",
+        ".>..^.v"
+      ],
+      "meta": {
+        "arrows": 23,
+        "depth": 6,
+        "initiallyFree": 9,
+        "score": 35.59
+      }
+    },
+    {
+      "id": "p1-034",
+      "difficulty": "medium",
+      "grid": [
+        "^^v^.^",
+        ">^.^v^",
+        "<....v",
+        "<.<.>v",
+        "<<..<v",
+        "v.vv<v"
+      ],
+      "meta": {
+        "arrows": 25,
+        "depth": 6,
+        "initiallyFree": 11,
+        "score": 36.1
+      }
+    },
+    {
+      "id": "p1-035",
+      "difficulty": "medium",
+      "grid": [
+        ">..^^^",
+        "..v>^^",
+        "^.....",
+        "v<....",
+        "...>>>",
+        ">.v^>."
+      ],
+      "meta": {
+        "arrows": 18,
+        "depth": 7,
+        "initiallyFree": 6,
+        "score": 36.67
+      }
+    },
+    {
+      "id": "p1-036",
+      "difficulty": "medium",
+      "grid": [
+        "..^.>^^",
+        "..>>v>>",
+        "..^^>..",
+        "^.<>v>>",
+        "..^..#.",
+        "<<.vv.."
+      ],
+      "meta": {
+        "arrows": 23,
+        "depth": 7,
+        "initiallyFree": 10,
+        "score": 38.15
+      }
+    },
+    {
+      "id": "p1-037",
+      "difficulty": "medium",
+      "grid": [
+        "<>^^v^>",
+        "#>.^.>>",
+        ".^^>>>>",
+        "<<...^.",
+        ".^....#",
+        "vvvv<.."
+      ],
+      "meta": {
+        "arrows": 26,
+        "depth": 7,
+        "initiallyFree": 12,
+        "score": 39.38
+      }
+    },
+    {
+      "id": "p1-038",
+      "difficulty": "medium",
+      "grid": [
+        "^<^>.^>",
+        "v..^...",
+        "<.^<.#.",
+        "v.#>...",
+        "v....v.",
+        ">vv^vv>"
+      ],
+      "meta": {
+        "arrows": 22,
+        "depth": 8,
+        "initiallyFree": 11,
+        "score": 40.0
+      }
+    },
+    {
+      "id": "p1-039",
+      "difficulty": "medium",
+      "grid": [
+        "<^<^<^",
+        "..>.^^",
+        "#...>>",
+        "<<>.>>",
+        "..^>>>",
+        "vv^<^."
+      ],
+      "meta": {
+        "arrows": 25,
+        "depth": 8,
+        "initiallyFree": 10,
+        "score": 42.5
+      }
+    },
+    {
+      "id": "p1-040",
+      "difficulty": "medium",
+      "grid": [
+        ".^>^v>",
+        "^<>.>>",
+        "<^^<..",
+        "<.....",
+        "<^.v<.",
+        "v<>vvv"
+      ],
+      "meta": {
+        "arrows": 25,
+        "depth": 9,
+        "initiallyFree": 12,
+        "score": 44.7
+      }
+    },
+    {
+      "id": "p1-041",
+      "difficulty": "hard",
+      "grid": [
+        "<^<<^^.",
+        "....>^>",
+        "#.>.>>>",
+        "<.<>.>>",
+        ".<^....",
+        "<<.^^^<",
+        "......>",
+        "<.v<v.."
+      ],
+      "meta": {
+        "arrows": 31,
+        "depth": 5,
+        "initiallyFree": 14,
+        "score": 35.98
+      }
+    },
+    {
+      "id": "p1-042",
+      "difficulty": "hard",
+      "grid": [
+        "^<v^^^^",
+        "<.<v.v>",
+        "<...#>>",
+        "<<<>.v>",
+        "#.>vv>>",
+        "<v...>>",
+        "<vv<vv#"
+      ],
+      "meta": {
+        "arrows": 36,
+        "depth": 5,
+        "initiallyFree": 19,
+        "score": 37.72
+      }
+    },
+    {
+      "id": "p1-043",
+      "difficulty": "hard",
+      "grid": [
+        ">^^^>^^",
+        "<..#.>>",
+        "^.>...>",
+        "<.>>..>",
+        "<....>>",
+        "^vv<.>>",
+        "<<vv#>v"
+      ],
+      "meta": {
+        "arrows": 32,
+        "depth": 6,
+        "initiallyFree": 17,
+        "score": 38.69
+      }
+    },
+    {
+      "id": "p1-044",
+      "difficulty": "hard",
+      "grid": [
+        "^^^^.^^",
+        "..^..^.",
+        "...>^>>",
+        "^v..<>>",
+        "<<.<>>v",
+        ".v##..>",
+        "#v...^.",
+        "v>.vv.v"
+      ],
+      "meta": {
+        "arrows": 32,
+        "depth": 6,
+        "initiallyFree": 15,
+        "score": 39.31
+      }
+    },
+    {
+      "id": "p1-045",
+      "difficulty": "hard",
+      "grid": [
+        "^>^>vv^",
+        "^.^...<",
+        "<.<v..>",
+        "^<<..>>",
+        "<.>>.v>",
+        "<#...>>",
+        ">vvvvv>"
+      ],
+      "meta": {
+        "arrows": 34,
+        "depth": 6,
+        "initiallyFree": 16,
+        "score": 40.29
+      }
+    },
+    {
+      "id": "p1-046",
+      "difficulty": "hard",
+      "grid": [
+        ".^^^>^>",
+        "<^>^^>>",
+        "<.<..>>",
+        "<<^^<..",
+        ".>>.vv>",
+        "<<.vv.#",
+        "vv.<..v"
+      ],
+      "meta": {
+        "arrows": 35,
+        "depth": 6,
+        "initiallyFree": 17,
+        "score": 40.64
+      }
+    },
+    {
+      "id": "p1-047",
+      "difficulty": "hard",
+      "grid": [
+        "^^^^<#^",
+        "<..>^>>",
+        "<<v^^<>",
+        "<<<.#>>",
+        ".<>v..>",
+        "<v<...>",
+        "#vvvv>>"
+      ],
+      "meta": {
+        "arrows": 37,
+        "depth": 6,
+        "initiallyFree": 20,
+        "score": 41.09
+      }
+    },
+    {
+      "id": "p1-048",
+      "difficulty": "hard",
+      "grid": [
+        "<<^^>^>",
+        "<<^.>.>",
+        "^..#.>>",
+        "<>^..vv",
+        "<....<>",
+        "vv..v<>",
+        "<.#.vv>",
+        "vvv#vv>"
+      ],
+      "meta": {
+        "arrows": 38,
+        "depth": 6,
+        "initiallyFree": 20,
+        "score": 41.74
+      }
+    },
+    {
+      "id": "p1-049",
+      "difficulty": "hard",
+      "grid": [
+        "^<^^.>>",
+        ".>^.>^>",
+        ".^>...>",
+        ".>...v>",
+        "<^#v..#",
+        "<vv<.>>",
+        "#vv>vv>"
+      ],
+      "meta": {
+        "arrows": 32,
+        "depth": 7,
+        "initiallyFree": 15,
+        "score": 42.31
+      }
+    },
+    {
+      "id": "p1-050",
+      "difficulty": "hard",
+      "grid": [
+        "^^^^#^^",
+        "^<^<#>>",
+        "<<>^v^^",
+        "v^<.>>>",
+        "<...vv>",
+        "vv..>v>",
+        "<.vvvv#"
+      ],
+      "meta": {
+        "arrows": 39,
+        "depth": 6,
+        "initiallyFree": 18,
+        "score": 42.88
+      }
+    },
+    {
+      "id": "p1-051",
+      "difficulty": "hard",
+      "grid": [
+        "<^<^^>>",
+        "^.^>^>>",
+        "<<.<>>>",
+        "<<.<..>",
+        ">.v^^.>",
+        "v.<<.>.",
+        "<....#.",
+        "<>v^v>v"
+      ],
+      "meta": {
+        "arrows": 40,
+        "depth": 6,
+        "initiallyFree": 17,
+        "score": 43.75
+      }
+    },
+    {
+      "id": "p1-052",
+      "difficulty": "hard",
+      "grid": [
+        "^^^<^^^",
+        ".>.>^.^",
+        "^v^>.v>",
+        "..#.v.>",
+        ".<#^>>>",
+        ".>..vv.",
+        "v.#.>>v",
+        "v.v.vvv"
+      ],
+      "meta": {
+        "arrows": 36,
+        "depth": 7,
+        "initiallyFree": 15,
+        "score": 44.83
+      }
+    },
+    {
+      "id": "p1-053",
+      "difficulty": "hard",
+      "grid": [
+        "^..^^^^",
+        "^^>v^^^",
+        "<<v<.>>",
+        "#....>>",
+        "<.v<v.#",
+        "v<v>.>v",
+        "<.vv>^v"
+      ],
+      "meta": {
+        "arrows": 36,
+        "depth": 7,
+        "initiallyFree": 14,
+        "score": 45.11
+      }
+    },
+    {
+      "id": "p1-054",
+      "difficulty": "hard",
+      "grid": [
+        "^<<^^^>",
+        "<v<^^^^",
+        "<<^.^^>",
+        "<v....>",
+        "<<^^..^",
+        "<<.##v>",
+        "v<#>vv^"
+      ],
+      "meta": {
+        "arrows": 38,
+        "depth": 7,
+        "initiallyFree": 16,
+        "score": 45.79
+      }
+    },
+    {
+      "id": "p1-055",
+      "difficulty": "hard",
+      "grid": [
+        "^>v^^^>",
+        ".^..#>>",
+        "v<>...>",
+        "<..^..>",
+        "v^..#.>",
+        "<<v...>",
+        "<v<v.^>",
+        "<vv..v^"
+      ],
+      "meta": {
+        "arrows": 35,
+        "depth": 8,
+        "initiallyFree": 19,
+        "score": 46.07
+      }
+    },
+    {
+      "id": "p1-056",
+      "difficulty": "hard",
+      "grid": [
+        "<^^^^<^",
+        "<^<#>^>",
+        "<.>v>^>",
+        "<>.v.>>",
+        "^v<<..v",
+        "<<#v..v",
+        "#vvvvvv"
+      ],
+      "meta": {
+        "arrows": 39,
+        "depth": 8,
+        "initiallyFree": 19,
+        "score": 48.63
+      }
+    },
+    {
+      "id": "p1-057",
+      "difficulty": "hard",
+      "grid": [
+        "<v<>^>^",
+        "v<.^.#>",
+        ".v....#",
+        "<>v^v.v",
+        ".v.#.v>",
+        "v<vvvv>",
+        "vvv.v>v"
+      ],
+      "meta": {
+        "arrows": 34,
+        "depth": 9,
+        "initiallyFree": 13,
+        "score": 50.18
+      }
+    },
+    {
+      "id": "p1-058",
+      "difficulty": "hard",
+      "grid": [
+        "^<^v^..",
+        ".<..>^^",
+        "<^<v<>>",
+        "<<vv^v<",
+        ".v.>.v.",
+        "<<<<.>.",
+        ".v.v^>>",
+        ".v.v.v#"
+      ],
+      "meta": {
+        "arrows": 39,
+        "depth": 9,
+        "initiallyFree": 15,
+        "score": 52.65
+      }
+    },
+    {
+      "id": "p1-059",
+      "difficulty": "hard",
+      "grid": [
+        "^.^.^>>",
+        "<#...>>",
+        "<v^v^^<",
+        "<.^<.<^",
+        "<.#...>",
+        "<>v..>>",
+        "^.v..>.",
+        "<<v>>^>"
+      ],
+      "meta": {
+        "arrows": 37,
+        "depth": 11,
+        "initiallyFree": 16,
+        "score": 57.18
+      }
+    },
+    {
+      "id": "p1-060",
+      "difficulty": "hard",
+      "grid": [
+        "^<^.>^>",
+        "^<<.^^.",
+        "<...^^<",
+        ".#.>.vv",
+        "<..<^<v",
+        "v.vv^<<",
+        "<v<<.v>",
+        "v.vv.v<"
+      ],
+      "meta": {
+        "arrows": 40,
+        "depth": 11,
+        "initiallyFree": 13,
+        "score": 59.75
+      }
+    },
+    {
+      "id": "p1-061",
+      "difficulty": "expert",
+      "grid": [
+        "^<^>^.>>",
+        "^^^#..>.",
+        "^<^...v<",
+        "<<....>v",
+        ".<v...>>",
+        "#.....>.",
+        "#^..v>vv",
+        "..<#..>>",
+        "<.<.<.>>",
+        "vv<vv<v>"
+      ],
+      "meta": {
+        "arrows": 46,
+        "depth": 6,
+        "initiallyFree": 19,
+        "score": 46.87
+      }
+    },
+    {
+      "id": "p1-062",
+      "difficulty": "expert",
+      "grid": [
+        "^<^^^^^^",
+        "<.^.>>^>",
+        "v.^<^..v",
+        "<..>^..>",
+        "<....#.>",
+        "<..>...>",
+        "v.v.^.v>",
+        "<..v.v>>",
+        "<#vvvvvv"
+      ],
+      "meta": {
+        "arrows": 45,
+        "depth": 7,
+        "initiallyFree": 25,
+        "score": 47.94
+      }
+    },
+    {
+      "id": "p1-063",
+      "difficulty": "expert",
+      "grid": [
+        "<v<.^^>^",
+        "<<^..^^.",
+        "..^^>.>>",
+        ".<..^>>>",
+        "<<.>^..>",
+        ".<.....#",
+        "v<.>v.>>",
+        "<>v.v.v>",
+        "<.vvv#v#"
+      ],
+      "meta": {
+        "arrows": 45,
+        "depth": 7,
+        "initiallyFree": 20,
+        "score": 49.06
+      }
+    },
+    {
+      "id": "p1-064",
+      "difficulty": "expert",
+      "grid": [
+        "<..>^^>>",
+        "..>v>v^>",
+        ".v....>>",
+        "<<...>>>",
+        "<.>vvv.>",
+        "<<.<.>>>",
+        "v<.<v>..",
+        "<v...v..",
+        "vv#vvv#v"
+      ],
+      "meta": {
+        "arrows": 46,
+        "depth": 7,
+        "initiallyFree": 20,
+        "score": 49.65
+      }
+    },
+    {
+      "id": "p1-065",
+      "difficulty": "expert",
+      "grid": [
+        "^^^^^^<>",
+        "<^<^#.^>",
+        "<^^.v^^<",
+        "..<....^",
+        "<<..>..>",
+        "..^....>",
+        "<..#vv.v",
+        "<<#..v#>",
+        "<vv.<v.>",
+        "<vv.vv.>"
+      ],
+      "meta": {
+        "arrows": 49,
+        "depth": 7,
+        "initiallyFree": 25,
+        "score": 50.4
+      }
+    },
+    {
+      "id": "p1-066",
+      "difficulty": "expert",
+      "grid": [
+        "<v^^^<^#",
+        "<.....^#",
+        "<...>.^>",
+        ">v.^..>>",
+        "<....v.#",
+        "^......>",
+        "<<.^vv.<",
+        "<>vv.>>>",
+        "<<.vv>>>",
+        "v<vvvvv#"
+      ],
+      "meta": {
+        "arrows": 49,
+        "depth": 7,
+        "initiallyFree": 22,
+        "score": 51.01
+      }
+    },
+    {
+      "id": "p1-067",
+      "difficulty": "expert",
+      "grid": [
+        "^<^^^>^>",
+        "<^^v<.>>",
+        "<^..>..>",
+        "<<<.^>>>",
+        "<<<....#",
+        "<..<v.#>",
+        "<>vvv.>>",
+        "vvv<v.v>",
+        "<vvvvvv>"
+      ],
+      "meta": {
+        "arrows": 55,
+        "depth": 7,
+        "initiallyFree": 26,
+        "score": 53.77
+      }
+    },
+    {
+      "id": "p1-068",
+      "difficulty": "expert",
+      "grid": [
+        "<^>>^^>>",
+        "<^^...#>",
+        "^<^<<.>>",
+        "#..^.>.>",
+        "<..v>.>>",
+        "<<v.>..>",
+        "<.v..#>>",
+        "<.>vv>v>",
+        "<v<vv#v>"
+      ],
+      "meta": {
+        "arrows": 50,
+        "depth": 8,
+        "initiallyFree": 23,
+        "score": 54.4
+      }
+    },
+    {
+      "id": "p1-069",
+      "difficulty": "expert",
+      "grid": [
+        "<^^^^^^>",
+        "<<^<>^.^",
+        "#^^^...v",
+        "<<v<^^.<",
+        "<.<...#>",
+        "<.....>>",
+        "<<<..^.<",
+        "<<<<<>.>",
+        "<<v^vvv<"
+      ],
+      "meta": {
+        "arrows": 52,
+        "depth": 8,
+        "initiallyFree": 22,
+        "score": 55.77
+      }
+    },
+    {
+      "id": "p1-070",
+      "difficulty": "expert",
+      "grid": [
+        "^<..^^^>",
+        "#>.^^^^>",
+        "<<.....>",
+        "<<..v..>",
+        "<^<<v^.<",
+        "<^.v...>",
+        "..#.>^>>",
+        "<<<<vv^<",
+        "<v<v<..>",
+        "#v.vvv.^"
+      ],
+      "meta": {
+        "arrows": 53,
+        "depth": 8,
+        "initiallyFree": 22,
+        "score": 56.35
+      }
+    },
+    {
+      "id": "p1-071",
+      "difficulty": "expert",
+      "grid": [
+        "^^^^<^>>",
+        "<^..>^>^",
+        "<...<.>>",
+        "^.<.<...",
+        ".<>>^>^v",
+        ".#>....>",
+        "vv^<#..>",
+        "<<...>.>",
+        "<<v....>",
+        "vv..>vvv"
+      ],
+      "meta": {
+        "arrows": 49,
+        "depth": 9,
+        "initiallyFree": 22,
+        "score": 57.01
+      }
+    },
+    {
+      "id": "p1-072",
+      "difficulty": "expert",
+      "grid": [
+        "<^^<.^^>",
+        "<<<<^^>>",
+        "<<<<#^^>",
+        "<..>v^^^",
+        "..v>..^>",
+        "<<<>v^>v",
+        "<<<<.#v.",
+        ".#.^>vv>",
+        "vvv^vvvv"
+      ],
+      "meta": {
+        "arrows": 58,
+        "depth": 8,
+        "initiallyFree": 23,
+        "score": 59.03
+      }
+    },
+    {
+      "id": "p1-073",
+      "difficulty": "expert",
+      "grid": [
+        "^..^.^^>",
+        "<<>^^^.>",
+        "<#...>.>",
+        "^vv<.<..",
+        "<<.....>",
+        "<..>.>.>",
+        "..v.#.>>",
+        "<<<>>^v^",
+        ".vv#..v>",
+        ".vv>vvv>"
+      ],
+      "meta": {
+        "arrows": 49,
+        "depth": 10,
+        "initiallyFree": 23,
+        "score": 59.81
+      }
+    },
+    {
+      "id": "p1-074",
+      "difficulty": "expert",
+      "grid": [
+        "^^^^<^>>",
+        "v^v<.^<.",
+        "<.<<.#^>",
+        "<.<...>>",
+        "<.<.#.>>",
+        "v.....>>",
+        "<v<....#",
+        "vvvv>v>v",
+        "<v...v^.",
+        "<vvvvv#v"
+      ],
+      "meta": {
+        "arrows": 52,
+        "depth": 10,
+        "initiallyFree": 22,
+        "score": 61.77
+      }
+    },
+    {
+      "id": "p1-075",
+      "difficulty": "expert",
+      "grid": [
+        "^^>^^^v^",
+        "^^<....^",
+        "<.<>>.>>",
+        "^^<^<.<.",
+        "<....v>>",
+        "<#^...>>",
+        "<..>^vv>",
+        "<<<vvv>>",
+        "#vvvvv>v"
+      ],
+      "meta": {
+        "arrows": 53,
+        "depth": 10,
+        "initiallyFree": 22,
+        "score": 62.35
+      }
+    },
+    {
+      "id": "p1-076",
+      "difficulty": "expert",
+      "grid": [
+        "^<^>^>^>",
+        "<.^..>.>",
+        "^^^<^<#>",
+        "<<.<^<>>",
+        "<v...<>>",
+        "v.#..>>>",
+        "v....>>>",
+        ">....^>>",
+        ">v.vv^>>",
+        "vvvvvvv#"
+      ],
+      "meta": {
+        "arrows": 57,
+        "depth": 10,
+        "initiallyFree": 23,
+        "score": 64.46
+      }
+    },
+    {
+      "id": "p1-077",
+      "difficulty": "expert",
+      "grid": [
+        "<v^^>>^>",
+        "v<^<<^>>",
+        "<<..<.<>",
+        "<>>^^vvv",
+        "<...#>vv",
+        "v<...vv<",
+        "<....>v>",
+        "v<.#...>",
+        "<vvvv<vv"
+      ],
+      "meta": {
+        "arrows": 53,
+        "depth": 11,
+        "initiallyFree": 20,
+        "score": 65.73
+      }
+    },
+    {
+      "id": "p1-078",
+      "difficulty": "expert",
+      "grid": [
+        "<.^<.^>>",
+        "<#.>v^.>",
+        "<<.^.#>>",
+        "<<.>...>",
+        "<.<>>.>>",
+        "^.^<>...",
+        "<v<>>v>v",
+        "v..^..v>",
+        "v>v^vvv>"
+      ],
+      "meta": {
+        "arrows": 50,
+        "depth": 12,
+        "initiallyFree": 21,
+        "score": 66.8
+      }
+    },
+    {
+      "id": "p1-079",
+      "difficulty": "expert",
+      "grid": [
+        "v<>^^^^^",
+        "<>^..>^v",
+        "<<<..>.>",
+        "<<<.^..>",
+        "v<....#>",
+        ">>^^>v.>",
+        "v>...v.>",
+        "<...v.#>",
+        "v.^#vv>>",
+        "<^.vv>v>"
+      ],
+      "meta": {
+        "arrows": 54,
+        "depth": 12,
+        "initiallyFree": 21,
+        "score": 69.11
+      }
+    },
+    {
+      "id": "p1-080",
+      "difficulty": "expert",
+      "grid": [
+        "<^^#^^#^",
+        "<<^.<^>^",
+        ">...>^.>",
+        "<.<....>",
+        "<#.>>v>v",
+        "<<^.^.>>",
+        "vvv<.<.<",
+        ">vvvvv.v",
+        "<<>vv>>>"
+      ],
+      "meta": {
+        "arrows": 53,
+        "depth": 14,
+        "initiallyFree": 17,
+        "score": 75.29
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-name: new_game
-description: "A Flutter + Flame game."
+name: arrow_mind
+description: "ArrowMind: an arrow-removal logic puzzle."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -38,6 +38,7 @@ dependencies:
   game_engine:
     path: packages/game_engine
   material_ui: ^1.12.0
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   bloc_test: ^10.0.1
@@ -57,6 +58,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/levels/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

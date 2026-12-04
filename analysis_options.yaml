@@ -12,6 +12,9 @@ analyzer:
 
 linter:
   rules:
+    # Flame's add() returns FutureOr and is called from sync callbacks
+    # (state listeners, taps); awaiting there is impossible and not needed.
+    discarded_futures: false
     public_member_api_docs: false
     # Dart 3.14 offers `new(...)` constructors; classic constructors read
     # better and stay compatible with older tooling.

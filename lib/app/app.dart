@@ -1,21 +1,59 @@
+import 'package:arrow_mind/app/app_info.dart';
+import 'package:arrow_mind/app/theme.dart';
+import 'package:arrow_mind/data/key_value_store.dart';
+import 'package:arrow_mind/data/level_repository.dart';
+import 'package:arrow_mind/data/models/game_settings.dart';
+import 'package:arrow_mind/data/progress_repository.dart';
+import 'package:arrow_mind/data/settings_repository.dart';
+import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
+import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
+import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
+import 'package:arrow_mind/features/splash/view/splash_page.dart';
+import 'package:arrow_mind/services/haptics_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:new_game/features/game/view/game_page.dart';
 
+/// Root widget. Dependencies come in from main() so tests can pass fakes.
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({
+    required this.store,
+    required this.levels,
+    this.haptics = const DeviceHapticsService(),
+    this.splashDuration = const Duration(milliseconds: 900),
+    super.key,
+  });
+
+  final KeyValueStore store;
+  final LevelRepository levels;
+  final HapticsService haptics;
+  final Duration splashDuration;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'New Game',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6B3FA0),
-          brightness: Brightness.dark,
+    return RepositoryProvider<HapticsService>.value(
+      value: haptics,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => ProgressCubit(ProgressRepository(store))),
+          BlocProvider(create: (_) => SettingsCubit(SettingsRepository(store))),
+          BlocProvider(create: (_) => LevelPackCubit(levels)),
+        ],
+        child: BlocSelector<SettingsCubit, GameSettings, ThemeChoice>(
+          selector: (s) => s.theme,
+          builder: (context, theme) => MaterialApp(
+            title: AppInfo.name,
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(Brightness.light),
+            darkTheme: buildTheme(Brightness.dark),
+            themeMode: switch (theme) {
+              ThemeChoice.system => ThemeMode.system,
+              ThemeChoice.light => ThemeMode.light,
+              ThemeChoice.dark => ThemeMode.dark,
+            },
+            home: SplashPage(minDuration: splashDuration),
+          ),
         ),
       ),
-      home: const GamePage(),
     );
   }
 }

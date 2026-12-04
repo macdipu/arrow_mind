@@ -1,0 +1,47 @@
+[
+  {
+    "id": "p1-001",
+    "name": "First Flight",
+    "difficulty": "beginner",
+    "rules": { "maxLives": 0, "undoLimit": -1 },
+    "tutorial": "Tap an arrow. It flies off the way it points.",
+    "grid": [".^.", "<..", "..v"]
+  },
+  {
+    "id": "p1-002",
+    "name": "In the Way",
+    "difficulty": "beginner",
+    "rules": { "maxLives": 0, "undoLimit": -1 },
+    "tutorial": "Arrows can't pass each other. Clear the way first.",
+    "grid": [">.v", "...", "^.."]
+  },
+  {
+    "id": "p1-003",
+    "name": "Order Matters",
+    "difficulty": "beginner",
+    "rules": { "maxLives": 0, "undoLimit": -1 },
+    "tutorial": "Read the board, then free the front arrows first.",
+    "grid": [">..v", ".<..", "^...", "..>."]
+  },
+  {
+    "id": "p1-004",
+    "name": "Three Hearts",
+    "difficulty": "beginner",
+    "tutorial": "A blocked tap costs a heart. Lose all three and you retry.",
+    "grid": ["v<..", "..^.", ">..v", ".^.."]
+  },
+  {
+    "id": "p1-005",
+    "name": "Walls",
+    "difficulty": "beginner",
+    "tutorial": "Dark tiles are walls. They never move.",
+    "grid": [">.v.", ".#.#", "v.<.", "..>."]
+  },
+  {
+    "id": "p1-006",
+    "name": "Bright Idea",
+    "difficulty": "beginner",
+    "tutorial": "Stuck? The bulb shows a safe arrow, but costs a star.",
+    "grid": [".<...", ">..^.", ".^.v.", "..>..", "^...<"]
+  }
+]
