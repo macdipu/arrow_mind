@@ -1,5 +1,6 @@
 import 'package:arrow_mind/app/app_info.dart';
 import 'package:arrow_mind/data/models/player_progress.dart';
+import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/game/view/game_page.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/levels/view/level_select_page.dart';
@@ -34,6 +35,11 @@ class HomePage extends StatelessWidget {
     final day = today ?? DateTime.now();
     final dailyDone = progress.dailyWins.contains(DailyChallenge.idFor(day));
     final ink = GameColors.onSurface(context);
+    final active = context.watch<ActiveGameCubit>().state;
+    final resumable =
+        active != null &&
+        active.matches(pack.levels[next], pack) &&
+        active.resume(pack.levels[next]) != null;
 
     return GameScreen(
       showBack: false,
@@ -94,11 +100,17 @@ class HomePage extends StatelessWidget {
                   key: const Key('home_play'),
                   icon: Icons.play_arrow_rounded,
                   height: 68,
-                  label: allDone
+                  label: resumable
+                      ? 'Continue level ${next + 1}'
+                      : allDone
                       ? 'Replay level ${next + 1}'
                       : 'Play level ${next + 1}',
-                  onPressed: () =>
-                      GamePage.open(context, pack: pack, index: next),
+                  onPressed: () => GamePage.open(
+                    context,
+                    pack: pack,
+                    index: next,
+                    saved: resumable ? active : null,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 GameButton(

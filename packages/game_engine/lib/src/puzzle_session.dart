@@ -39,6 +39,66 @@ class PuzzleSession extends Equatable {
     status: board.isEmpty ? SessionStatus.won : SessionStatus.playing,
   );
 
+  /// Rebuilds a saved attempt (from [toJson]) on [initial], the level's
+  /// starting board. Returns null if the save does not fit the board, e.g.
+  /// the level changed in a pack update, so callers start fresh instead.
+  static PuzzleSession? resume(
+    Board initial,
+    Map<String, Object?> json, {
+    GameRules rules = const GameRules(),
+  }) {
+    final ids = json['removed'];
+    final lives = json['lives'];
+    final moves = json['moves'];
+    final mistakes = json['mistakes'];
+    final undos = json['undos'];
+    final hints = json['hints'];
+    if (ids is! List ||
+        lives is! int ||
+        moves is! int ||
+        mistakes is! int ||
+        undos is! int ||
+        hints is! int) {
+      return null;
+    }
+    var board = initial;
+    final history = <Arrow>[];
+    for (final id in ids) {
+      final arrow = id is int ? board.arrows[id] : null;
+      // Each saved removal must have been legal on the board at the time.
+      if (arrow == null || !board.isFree(arrow)) return null;
+      history.add(arrow);
+      board = board.withoutArrow(arrow.id);
+    }
+    if (lives < 0 || lives > rules.maxLives) return null;
+    final lost = rules.hasLives && lives == 0;
+    return PuzzleSession._(
+      initialBoard: initial,
+      board: board,
+      rules: rules,
+      lives: lives,
+      moves: moves,
+      mistakes: mistakes,
+      undosUsed: undos,
+      hintsUsed: hints,
+      history: history,
+      status: board.isEmpty
+          ? SessionStatus.won
+          : (lost ? SessionStatus.lost : SessionStatus.playing),
+    );
+  }
+
+  /// Compact save: the order of removed arrows plus counters. The board
+  /// itself is rebuilt from the level, so a save never holds stale shapes.
+  Map<String, Object?> toJson() => {
+    'removed': [for (final a in history) a.id],
+    'lives': lives,
+    'moves': moves,
+    'mistakes': mistakes,
+    'undos': undosUsed,
+    'hints': hintsUsed,
+  };
+
   final Board initialBoard;
   final Board board;
   final GameRules rules;

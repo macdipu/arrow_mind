@@ -25,11 +25,11 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     emit(
       GameState(
         level: event.level,
-        session: PuzzleSession.start(
-          event.level.board,
-          rules: event.level.rules,
-        ),
+        session:
+            event.saved ??
+            PuzzleSession.start(event.level.board, rules: event.level.rules),
         attempt: state.attempt + 1,
+        revived: event.saved != null && event.revived,
       ),
     );
   }

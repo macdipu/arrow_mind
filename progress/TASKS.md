@@ -82,13 +82,13 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Depends on: T5.1 (stable look).
 
 ### T5.7 Resume a half-played level (M)
-**TODO**
+**DONE** (2026-12-05)
 - Goal: BRD 4.10 "preserve board state" and BRD 9 "active game state".
 - Steps:
-  - [ ] Engine: `PuzzleSession.toJson/fromJson` (board, lives, moves, mistakes, undos, hints, history); tests.
-  - [ ] `ActiveGameRepository` (key `active.v1`), saved on every state change and on app hide; cleared on win/fail/home.
-  - [ ] Home "Continue" resumes the saved attempt if its level id still exists and the pack version matches; otherwise discard.
-  - [ ] `GameStarted` gets an optional saved session.
+  - [x] Engine: `PuzzleSession.toJson` / `PuzzleSession.resume(board, json)`; saves removal order + counters, replays it on the level's board and rejects saves that no longer fit (`session_save_test.dart`).
+  - [x] `ActiveGameRepository` (key `active.v1`) + `ActiveGameCubit`; saved on every change of a pack level, cleared on win, loss or Home. Dailies are not saved.
+  - [x] Home shows "Continue level N" when the save matches the next level and pack version and still replays.
+  - [x] `GameStarted(level, saved:, revived:)`. Widget test kills and reopens the app.
 - Done when: kill the app mid-level, reopen, Continue restores the same board and hearts.
 
 ### T5.8 Large-board performance pass (S)

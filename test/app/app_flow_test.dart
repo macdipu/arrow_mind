@@ -211,6 +211,42 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a half-played level survives a restart and continues', (
+    tester,
+  ) async {
+    await ProgressRepository(store)
+        .save(const PlayerProgress(bestStars: {'t1': 3}));
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    gameBloc(tester)
+      ..add(const ArrowTapped(0)) // blocked: -1 heart
+      ..add(const ArrowTapped(1));
+    await tester.pump();
+    expect(store.values['active.v1'], contains('"levelId":"t2"'));
+
+    // Simulate the app being killed and reopened on the same storage.
+    await tester.pumpWidget(const SizedBox());
+    await boot(tester);
+    expect(find.text('Continue level 2'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final session = gameBloc(tester).state.session!;
+    expect(session.board.arrows.keys, [0]);
+    expect(session.lives, 2);
+    expect(session.moves, 1);
+
+    // Home from pause abandons it.
+    await tester.tap(find.byKey(const Key('game_pause')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pause_home')));
+    await tester.pumpAndSettle();
+    expect(find.text('Play level 2'), findsOneWidget);
+    expect(store.values['active.v1'], 'null');
+  });
+
   testWidgets('daily challenge opens a generated level', (tester) async {
     await boot(tester);
     await tester.tap(find.byKey(const Key('home_daily')));

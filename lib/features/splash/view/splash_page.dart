@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arrow_mind/app/app_info.dart';
 import 'package:arrow_mind/data/models/game_settings.dart';
+import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/home/view/home_page.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
@@ -37,6 +38,7 @@ class _SplashPageState extends State<SplashPage> {
   Future<void> _boot() async {
     setState(() => _error = null);
     context.read<ProgressCubit>().load();
+    context.read<ActiveGameCubit>().load();
     final settings = context.read<SettingsCubit>()..load();
     final audio = context.read<AudioService>();
     final ads = context.read<AdsService>();

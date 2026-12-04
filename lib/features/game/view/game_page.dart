@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:arrow_mind/data/models/active_game.dart';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
+import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/game/flame/arrow_mind_game.dart';
 import 'package:arrow_mind/features/game/flame/board_palette.dart';
 import 'package:arrow_mind/features/game/widgets/board_semantics.dart';
@@ -26,9 +28,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// Plays one level: a pack level (with a next level) or a daily challenge.
 class GamePage extends StatelessWidget {
-  const GamePage({required this.level, this.pack, this.index, super.key});
+  const GamePage({
+    required this.level,
+    this.pack,
+    this.index,
+    this.saved,
+    super.key,
+  });
 
   final Level level;
+
+  /// A half-played attempt to continue (T5.7).
+  final ActiveGame? saved;
 
   /// Set for pack levels so "Next level" can continue; null for dailies.
   final LevelPack? pack;
@@ -41,10 +52,15 @@ class GamePage extends StatelessWidget {
     required LevelPack pack,
     required int index,
     bool replace = false,
+    ActiveGame? saved,
   }) {
     final route = MaterialPageRoute<void>(
-      builder: (_) =>
-          GamePage(level: pack.levels[index], pack: pack, index: index),
+      builder: (_) => GamePage(
+        level: pack.levels[index],
+        pack: pack,
+        index: index,
+        saved: saved,
+      ),
     );
     final nav = Navigator.of(context);
     return replace ? nav.pushReplacement(route) : nav.push(route);
@@ -59,7 +75,14 @@ class GamePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => GameBloc()..add(GameStarted(level)),
+    create: (_) => GameBloc()
+      ..add(
+        GameStarted(
+          level,
+          saved: saved?.resume(level),
+          revived: saved?.revived ?? false,
+        ),
+      ),
     child: GameView(page: this),
   );
 }
@@ -110,6 +133,35 @@ class _GameViewState extends State<GameView> {
       hudBottom: media.padding.bottom + hud.controlsHeight + 8,
       reduceMotion: media.disableAnimations,
     );
+  }
+
+  /// Keeps the half-played pack level on disk after every change, and
+  /// forgets it once the attempt ends (T5.7). Dailies are not saved.
+  void _persist(BuildContext context, GameState state) {
+    final pack = widget.page.pack;
+    final session = state.session;
+    if (pack == null || session == null) return;
+    final saves = context.read<ActiveGameCubit>();
+    if (session.isOver) {
+      unawaited(saves.clear());
+    } else if (session.moves > 0 || session.mistakes > 0) {
+      unawaited(
+        saves.save(
+          ActiveGame(
+            levelId: _level.id,
+            packVersion: pack.version,
+            session: session.toJson(),
+            revived: state.revived,
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Leaving on purpose abandons the attempt.
+  void _goHome() {
+    unawaited(context.read<ActiveGameCubit>().clear());
+    Navigator.of(context).pop();
   }
 
   bool get _vibrate => context.read<SettingsCubit>().state.vibration;
@@ -200,7 +252,7 @@ class _GameViewState extends State<GameView> {
       case ResultAction.replay:
         context.read<GameBloc>().add(const RestartRequested());
       case ResultAction.home:
-        Navigator.of(context).pop();
+        _goHome();
       case ResultAction.revive:
         break;
     }
@@ -223,7 +275,7 @@ class _GameViewState extends State<GameView> {
       case PauseAction.restart:
         bloc.add(const RestartRequested());
       case PauseAction.home:
-        Navigator.of(context).pop();
+        _goHome();
     }
   }
 
@@ -298,6 +350,11 @@ class _GameViewState extends State<GameView> {
     final hud = HudMetrics.of(context);
     return MultiBlocListener(
       listeners: [
+        BlocListener<GameBloc, GameState>(
+          listenWhen: (a, b) =>
+              a.session != b.session || a.revived != b.revived,
+          listener: _persist,
+        ),
         BlocListener<GameBloc, GameState>(
           listenWhen: (a, b) => a.feedback != b.feedback && b.feedback != null,
           listener: _onFeedback,
