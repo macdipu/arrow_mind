@@ -6,6 +6,7 @@ import 'package:arrow_mind/features/game/flame/arrow_component.dart';
 import 'package:arrow_mind/features/game/flame/arrow_mind_game.dart';
 import 'package:arrow_mind/features/game/flame/board_geometry.dart';
 import 'package:arrow_mind/features/game/flame/board_palette.dart';
+import 'package:arrow_mind/features/game/flame/celebration_component.dart';
 import 'package:arrow_mind/features/game/flame/wall_component.dart';
 import 'package:flame/components.dart';
 import 'package:flame_bloc/flame_bloc.dart';
@@ -30,6 +31,7 @@ class BoardComponent extends PositionComponent
   double _tile = 0;
   int _attempt = -1;
   int _feedbackSerial = -1;
+  SessionStatus? _status;
   Board? _board;
 
   /// Arrow components still on the board (not flying away). For tests.
@@ -85,6 +87,7 @@ class BoardComponent extends PositionComponent
       c.hinted = c.arrow.id == state.hintArrowId;
     }
     _placeDots();
+    _onStatus(session.status);
 
     final feedback = state.feedback;
     if (feedback != null && feedback.serial != _feedbackSerial) {
@@ -96,6 +99,32 @@ class BoardComponent extends PositionComponent
         _arrows[arrow.id]?.bump(distance);
         if (blocker.arrowId case final id?) _arrows[id]?.flash();
       }
+    }
+  }
+
+  /// Win: confetti over the board. Loss: remaining arrows wobble and dim.
+  /// Runs before the result dialog's delay (BRD 4.11, 4.12).
+  void _onStatus(SessionStatus status) {
+    if (status == _status) return;
+    final was = _status;
+    _status = status;
+    for (final c in _arrows.values) {
+      c.dimmed = status == SessionStatus.lost;
+    }
+    if (was != SessionStatus.playing) return;
+    switch (status) {
+      case SessionStatus.won when !game.reduceMotion:
+        add(
+          CelebrationComponent(spread: math.max(size.x, size.y) * 1.1)
+            ..position = size / 2
+            ..priority = 2,
+        );
+      case SessionStatus.lost:
+        for (final c in liveArrows) {
+          c.shake();
+        }
+      case _:
+        break;
     }
   }
 

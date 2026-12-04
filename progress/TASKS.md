@@ -44,13 +44,13 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Depends on: ADR-0004.
 
 ### T5.3 Board win and fail animation (S)
-**TODO**
+**DONE** (2026-12-05)
 - Goal: BRD 4.11/4.12 ask for a completion and failure animation, not only a dialog.
 - Steps:
-  - [ ] Win: board panel pulse + short particle burst (Flame `ParticleSystemComponent`, cached paints) before the dialog's 450 ms delay.
-  - [ ] Fail: remaining arrows shake once and dim.
-  - [ ] Respect a "reduce motion" flag (see T5.5).
-  - [ ] Flame test: effects added on status change.
+  - [x] Win: confetti burst (`celebration_component.dart`, fixed buffers + `drawRawPoints`, no per-frame allocation) during the dialog's 450 ms delay.
+  - [x] Fail: remaining arrows shake once and dim; restart or revive restores them.
+  - [x] Reduce motion: no confetti, no shake (dim only).
+  - [x] Flame tests: burst added and removed; loss shakes and dims; restart undims.
 - Files: `board_component.dart`, new `celebration_component.dart`.
 
 ### T5.4 App icon and native splash (S)

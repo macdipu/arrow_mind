@@ -2,6 +2,7 @@ import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/flame/arrow_component.dart';
 import 'package:arrow_mind/features/game/flame/arrow_mind_game.dart';
 import 'package:arrow_mind/features/game/flame/board_palette.dart';
+import 'package:arrow_mind/features/game/flame/celebration_component.dart';
 import 'package:arrow_mind/features/game/flame/wall_component.dart';
 import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
@@ -130,6 +131,41 @@ void main() {
     await settle(game);
     expect(bloc.state.session!.board.arrows.keys, [0]);
   });
+
+  testWithGame<ArrowMindGame>(
+    'clearing the board bursts confetti, which then goes away',
+    build,
+    (game) async {
+      await settle(game);
+      bloc
+        ..add(const ArrowTapped(1))
+        ..add(const ArrowTapped(0));
+      await settle(game);
+      final burst = game.board.children.whereType<CelebrationComponent>();
+      expect(burst, hasLength(1));
+      game.update(2);
+      await settle(game);
+      expect(game.board.children.whereType<CelebrationComponent>(), isEmpty);
+    },
+  );
+
+  testWithGame<ArrowMindGame>(
+    'losing shakes and dims the arrows left; restart restores them',
+    build,
+    (game) async {
+      await settle(game);
+      for (var i = 0; i < 3; i++) {
+        bloc.add(const ArrowTapped(0));
+        await settle(game);
+      }
+      expect(bloc.state.session!.status, SessionStatus.lost);
+      final arrows = game.board.liveArrows.toList();
+      expect(arrows.every((a) => a.isShaking && a.dimmed), isTrue);
+      bloc.add(const RestartRequested());
+      await settle(game);
+      expect(game.board.liveArrows.any((a) => a.dimmed), isFalse);
+    },
+  );
 
   group('long arrows', () {
     final longLevel = Level(

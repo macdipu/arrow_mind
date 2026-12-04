@@ -39,6 +39,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
 
   static const _flashTime = 0.35;
   static const _popTime = 0.18;
+  static const _shakeTime = 0.4;
   static const _width = 0.13;
 
   /// How far a one-cell arrow's tail sticks out behind its head.
@@ -74,6 +75,8 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
   double _flash = 0;
   double _grow = 1;
   double _clock = 0;
+  double _shake = 0;
+  bool _dimmed = false;
 
   // Scratch point written by [_pointAt]; avoids allocating per frame.
   double _px = 0;
@@ -85,6 +88,17 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
   double get slide => _offset;
 
   double get tile => _tile;
+
+  bool get isShaking => _shake > 0;
+
+  bool get dimmed => _dimmed;
+
+  /// Fades the arrow back when the level is lost (BRD 4.12).
+  set dimmed(bool value) {
+    if (_dimmed == value) return;
+    _dimmed = value;
+    _body.color = value ? _color.withValues(alpha: 0.35) : _color;
+  }
 
   double get _angle => switch (arrow.direction) {
     Direction.up => 0,
@@ -126,6 +140,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
     super.update(dt);
     _clock += dt;
     if (_flash > 0) _flash = math.max(0, _flash - dt);
+    if (_shake > 0) _shake = math.max(0, _shake - dt);
     if (_grow < 1) _grow = math.min(1, _grow + dt / _popTime);
     if (_flying) {
       // Starts brisk and speeds up so long arrows do not drag.
@@ -142,6 +157,14 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
   @override
   void render(Canvas canvas) {
     if (_tile <= 0) return;
+    final shaking = _shake > 0;
+    if (shaking) {
+      // Side-to-side wobble that dies out.
+      final k = _shake / _shakeTime;
+      canvas
+        ..save()
+        ..translate(math.sin(_shake * 50) * _tile * 0.1 * k, 0);
+    }
     _tracePath();
     final width = _tile * _width * (0.4 + 0.6 * _grow);
     if (hinted && math.sin(_clock * 8) > -0.3) {
@@ -157,10 +180,11 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
       ..translate(_px * _tile, _py * _tile)
       ..rotate(_angle)
       ..scale(0.4 + 0.6 * _grow);
-    _headPaint.color = _flash > 0 ? palette.errorColor : _color;
+    _headPaint.color = _flash > 0 ? palette.errorColor : _body.color;
     canvas
       ..drawPath(_head, _headPaint)
       ..restore();
+    if (shaking) canvas.restore();
   }
 
   /// Builds the visible body: from [_offset] along the path to the head.
@@ -218,6 +242,11 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
     _bumpReach = math.max(0, cellsToBlocker - 1) + 0.25;
     _bumpTime = 0.14 + 0.06 * cellsToBlocker;
     _bumpLeft = _bumpTime;
+  }
+
+  /// One wobble when the level is lost; skipped under reduce motion.
+  void shake() {
+    if (!reduceMotion) _shake = _shakeTime;
   }
 
   /// Flashes without moving: used on the arrow that caused a block.
