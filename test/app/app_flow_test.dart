@@ -56,7 +56,12 @@ void main() {
     await boot(tester);
     expect(find.text('Play level 2'), findsOneWidget);
     expect(find.text('1/3'), findsOneWidget);
-    expect(find.text('30'), findsOneWidget);
+    // Start-up catches up on achievements already earned: +10 +10.
+    expect(find.text('50'), findsOneWidget);
+    expect(ProgressRepository(store).load()!.achievements, {
+      'first_clear',
+      'perfect_1',
+    });
   });
 
   testWidgets('play the first level to the win dialog and save it', (

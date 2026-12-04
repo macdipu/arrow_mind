@@ -5,6 +5,7 @@ import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/game/view/game_page.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/levels/view/level_select_page.dart';
+import 'package:arrow_mind/features/profile/view/profile_page.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/progress/progression.dart';
 import 'package:arrow_mind/features/settings/view/settings_page.dart';
@@ -45,6 +46,17 @@ class HomePage extends StatelessWidget {
     return GameScreen(
       showBack: false,
       actions: [
+        RoundButton(
+          key: const Key('home_profile'),
+          tooltip: 'Rewards',
+          icon: Icons.emoji_events_rounded,
+          accent: GameColors.goldEdge,
+          size: 46,
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const ProfilePage())),
+        ),
+        const SizedBox(width: 10),
         RoundButton(
           key: const Key('home_settings'),
           tooltip: 'Settings',

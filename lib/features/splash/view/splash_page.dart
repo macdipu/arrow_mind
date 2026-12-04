@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arrow_mind/app/app_info.dart';
 import 'package:arrow_mind/data/models/game_settings.dart';
+import 'package:arrow_mind/features/achievements/achievements.dart';
 import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/home/view/home_page.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
@@ -56,6 +57,12 @@ class _SplashPageState extends State<SplashPage> {
       if (mounted) setState(() => _error = e);
       return;
     }
+    if (!mounted) return;
+    await unlockEarnedAchievements(
+      progress: context.read<ProgressCubit>(),
+      stats: context.read<StatsCubit>(),
+      pack: context.read<LevelPackCubit>().state!,
+    );
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(

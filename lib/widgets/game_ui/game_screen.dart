@@ -38,6 +38,8 @@ class GameScreen extends StatelessWidget {
                   height: 60,
                   child: Row(
                     children: [
+                      // Keeps the title centred when the right side has
+                      // more buttons than the left.
                       if (canPop)
                         RoundButton(
                           key: const Key('screen_back'),
@@ -47,7 +49,13 @@ class GameScreen extends StatelessWidget {
                           onPressed: () => Navigator.of(context).maybePop(),
                         )
                       else
-                        const SizedBox(width: 46),
+                        SizedBox(
+                          width:
+                              46.0 +
+                              (actions.length > 1
+                                  ? (actions.length - 1) * 56
+                                  : 0),
+                        ),
                       Expanded(
                         child: title == null
                             ? const SizedBox()

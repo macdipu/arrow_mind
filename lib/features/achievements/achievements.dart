@@ -1,6 +1,30 @@
 import 'package:arrow_mind/data/models/player_progress.dart';
 import 'package:arrow_mind/data/models/player_stats.dart';
+import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
+import 'package:arrow_mind/features/stats/cubit/stats_cubit.dart';
 import 'package:game_engine/game_engine.dart';
+
+/// Unlocks every achievement the player has earned but not yet recorded,
+/// pays their coins and returns them. Runs after each win and once at
+/// start-up, so progress made before an achievement existed still counts.
+Future<List<Achievement>> unlockEarnedAchievements({
+  required ProgressCubit progress,
+  required StatsCubit stats,
+  required LevelPack pack,
+}) async {
+  final earned = Achievement.newlyEarned(
+    AchievementContext(
+      progress: progress.state,
+      stats: stats.state,
+      pack: pack,
+    ),
+  );
+  await progress.unlockAchievements(
+    earned.map((a) => a.id),
+    earned.fold(0, (sum, a) => sum + a.coins),
+  );
+  return earned;
+}
 
 /// Everything an achievement rule may look at.
 class AchievementContext {

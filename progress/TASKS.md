@@ -128,7 +128,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Depends on: T6.2.
 
 ### T6.4 Rewards / profile screen (S)
-**TODO**
+**DONE** (2026-12-05): `ProfilePage` from the trophy button on Home: wallet, stars per difficulty, achievements (locked/unlocked), statistics. Start-up also unlocks achievements earned before they existed. Verified on emulator.
 - Goal: BRD 7.1 #12 Rewards screen: coins, hints, stars per band, achievements, stats.
 - Depends on: T6.2, T6.3.
 

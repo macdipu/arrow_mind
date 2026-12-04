@@ -70,6 +70,11 @@ void main() {
         await tester.ensureVisible(find.byKey(const Key('daily_play')));
         await back(tester);
 
+        await tester.tap(find.byKey(const Key('home_profile')));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text('Time played'), 200);
+        await back(tester);
+
         await tester.tap(find.byKey(const Key('home_settings')));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(find.text('Privacy policy'), 100);

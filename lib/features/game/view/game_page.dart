@@ -179,18 +179,11 @@ class _GameViewState extends State<GameView> {
     LevelPack? pack,
   ) async {
     if (pack == null) return const [];
-    final earned = Achievement.newlyEarned(
-      AchievementContext(
-        progress: progress.state,
-        stats: _stats.state,
-        pack: pack,
-      ),
+    return await unlockEarnedAchievements(
+      progress: progress,
+      stats: _stats,
+      pack: pack,
     );
-    await progress.unlockAchievements(
-      earned.map((a) => a.id),
-      earned.fold(0, (sum, a) => sum + a.coins),
-    );
-    return earned;
   }
 
   /// Counts attempts and hints, and runs the play clock while the board
