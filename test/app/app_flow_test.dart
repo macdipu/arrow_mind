@@ -163,6 +163,31 @@ void main() {
     expect(find.textContaining('fully offline'), findsOneWidget);
   });
 
+  testWidgets('screen readers find each arrow and can remove it', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final node = find.bySemanticsLabel('Arrow pointing up, row 1, column 2');
+    expect(node, findsOneWidget);
+    // The node sits over the board, not in a corner.
+    final rect = tester.getRect(find.byKey(const Key('arrow_semantics_0')));
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(rect.center.dx, closeTo(screen.width / 2, rect.width));
+    tester.semantics.tap(
+      find.semantics.byLabel('Arrow pointing up, row 1, column 2'),
+    );
+    await tester.pump();
+    expect(gameBloc(tester).state.session!.board.arrows, isEmpty);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Board cleared!'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('daily challenge opens a generated level', (tester) async {
     await boot(tester);
     await tester.tap(find.byKey(const Key('home_daily')));

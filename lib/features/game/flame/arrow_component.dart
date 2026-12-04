@@ -18,6 +18,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
     required this.arrow,
     required this.palette,
     required this.onTapped,
+    this.reduceMotion = false,
   }) : _xs = Float64List(arrow.length),
        _ys = Float64List(arrow.length),
        _cells = arrow.cells.toSet(),
@@ -34,6 +35,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
   final Arrow arrow;
   final BoardPalette palette;
   final void Function(int arrowId) onTapped;
+  final bool reduceMotion;
 
   static const _flashTime = 0.35;
   static const _popTime = 0.18;
@@ -204,7 +206,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
     _flying = true;
     hinted = false;
     _bumpLeft = 0;
-    _speed = 10;
+    _speed = reduceMotion ? 60 : 10;
     _flyTarget = _offset + tiles + arrow.length;
   }
 
@@ -212,6 +214,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
   void bump(int cellsToBlocker) {
     if (_flying) return;
     _flash = _flashTime;
+    if (reduceMotion) return;
     _bumpReach = math.max(0, cellsToBlocker - 1) + 0.25;
     _bumpTime = 0.14 + 0.06 * cellsToBlocker;
     _bumpLeft = _bumpTime;
@@ -221,5 +224,5 @@ class ArrowComponent extends PositionComponent with TapCallbacks {
   void flash() => _flash = _flashTime;
 
   /// Grows in when the arrow comes back (undo, restart).
-  void popIn() => _grow = 0;
+  void popIn() => _grow = reduceMotion ? 1 : 0;
 }

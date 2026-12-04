@@ -97,6 +97,29 @@ void main() {
     },
   );
 
+  testWithGame<ArrowMindGame>(
+    'reduce motion: a blocked tap flashes without moving',
+    () {
+      bloc = GameBloc()..add(GameStarted(level));
+      return ArrowMindGame(
+        gameBloc: bloc,
+        palette: BoardPalette.dark(),
+        hudTop: 0,
+        hudBottom: 0,
+        reduceMotion: true,
+      );
+    },
+    (game) async {
+      await settle(game);
+      final arrow = game.board.liveArrows.firstWhere((a) => a.arrow.id == 0);
+      bloc.add(const ArrowTapped(0));
+      await settle(game);
+      game.update(0.05);
+      expect(arrow.slide, 0);
+      expect(game.geometry.value!.tile, arrow.tile);
+    },
+  );
+
   testWithGame<ArrowMindGame>('tapping a component sends the event', build, (
     game,
   ) async {

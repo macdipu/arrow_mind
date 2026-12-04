@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/flame/arrow_mind_game.dart';
 import 'package:arrow_mind/features/game/flame/board_palette.dart';
+import 'package:arrow_mind/features/game/widgets/board_semantics.dart';
 import 'package:arrow_mind/features/game/widgets/game_controls.dart';
 import 'package:arrow_mind/features/game/widgets/game_top_bar.dart';
 import 'package:arrow_mind/features/game/widgets/hud_metrics.dart';
@@ -107,6 +108,7 @@ class _GameViewState extends State<GameView> {
       palette: dark ? BoardPalette.dark() : BoardPalette.light(),
       hudTop: media.padding.top + hud.barHeight + banner + 8,
       hudBottom: media.padding.bottom + hud.controlsHeight + 8,
+      reduceMotion: media.disableAnimations,
     );
   }
 
@@ -316,6 +318,9 @@ class _GameViewState extends State<GameView> {
             // shared gradient (ADR-0007).
             const Positioned.fill(child: GameBackground(child: SizedBox())),
             Positioned.fill(child: GameWidget(game: _gameFor(context))),
+            Positioned.fill(
+              child: BoardSemantics(geometry: _gameFor(context).geometry),
+            ),
             SafeArea(
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: HudMetrics.maxTextScale,

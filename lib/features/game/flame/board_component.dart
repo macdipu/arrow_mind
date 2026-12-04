@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/flame/arrow_component.dart';
 import 'package:arrow_mind/features/game/flame/arrow_mind_game.dart';
+import 'package:arrow_mind/features/game/flame/board_geometry.dart';
 import 'package:arrow_mind/features/game/flame/board_palette.dart';
 import 'package:arrow_mind/features/game/flame/wall_component.dart';
 import 'package:flame/components.dart';
@@ -120,6 +121,7 @@ class BoardComponent extends PositionComponent
       arrow: arrow,
       palette: palette,
       onTapped: (id) => bloc.add(ArrowTapped(id)),
+      reduceMotion: game.reduceMotion,
     )..priority = 1;
     _arrows[arrow.id] = c;
     add(c);
@@ -142,6 +144,14 @@ class BoardComponent extends PositionComponent
     );
     size.setValues(board.cols * _tile, board.rows * _tile);
     position.setValues(0, (top - bottom) / 2);
+    // The camera puts world (0, 0) at the screen centre.
+    game.geometry.value = BoardGeometry(
+      origin: Offset(
+        view.x / 2 - size.x / 2,
+        view.y / 2 + position.y - size.y / 2,
+      ),
+      tile: _tile,
+    );
 
     _placeDots();
 

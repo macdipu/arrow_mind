@@ -63,13 +63,13 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Done when: icon looks right on launcher (round, squircle masks) and splash matches the Flutter splash colour.
 
 ### T5.5 Accessibility (M)
-**IN PROGRESS** (dipu-pc, 2026-12-05)
+**DONE** (2026-12-05). Owner: run Android Accessibility Scanner once on a device before release (T8.x).
 - Goal: BRD 12 accessibility row.
 - Steps:
-  - [ ] Semantics: each arrow announces "Arrow pointing up, row 2 column 3"; HUD buttons have labels (most have tooltips already).
+  - [x] Semantics: invisible nodes over each arrow head (`board_semantics.dart`) announce "Arrow pointing up, row 2, column 3, 4 cells long" and remove it on activate; HUD buttons, stats, hearts and level tiles labelled. Verified with uiautomator on the emulator.
   - [x] Text scale 200%: home, level select, settings, game, dialogs do not overflow (`test/app/responsive_test.dart`). HUD text capped at 1.3x, labels shrink to fit.
-  - [ ] Colour-blind check of the four direction hues (shape already carries meaning); adjust palette if two hues collide under deuteranopia simulation.
-  - [ ] "Reduce motion" setting (or follow `MediaQuery.disableAnimations`): shorter fly-out, no bump travel.
+  - [x] Colour-blind: moot since ADR-0007 (one ink colour, direction shown by the arrowhead).
+  - [x] Reduce motion follows the system `disableAnimations`: fast fly-out, blocked taps flash without travel, no pop-in.
   - [x] Responsive on every size (owner): board fills the width on small phones, tap area is the whole cell, HUD compacts on short screens, menus centre with a max width on tablets; widget tests at 320x568, 360x640, 412x915, 800x1280.
 - Done when: accessibility scanner (Android) reports no critical issues.
 
