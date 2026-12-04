@@ -31,14 +31,17 @@ dependencies:
   bloc: ^9.2.2
   equatable: ^3.0.0
   flame: ^1.38.2
+  flame_audio: ^2.12.2
   flame_bloc: ^1.12.24
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.2
   game_engine:
     path: packages/game_engine
+  google_mobile_ads: ^9.2.0
   material_ui: ^1.12.0
   shared_preferences: ^2.5.3
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   bloc_test: ^10.0.1
@@ -60,6 +63,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/audio/
     - assets/levels/
 
   # To add assets to your application, add an assets section, like this:

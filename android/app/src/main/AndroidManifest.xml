@@ -3,6 +3,11 @@
         android:label="ArrowMind"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- AdMob app id: Google's published TEST id (ADR-0005). The real id is
+             injected at release from config kept out of git. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -21,6 +21,7 @@ class GameState extends Equatable {
     this.hintArrowId,
     this.feedback,
     this.attempt = 0,
+    this.revived = false,
   });
 
   final Level? level;
@@ -33,6 +34,9 @@ class GameState extends Equatable {
 
   /// Grows on start and restart so the board knows to rebuild.
   final int attempt;
+
+  /// A rewarded revive was used this attempt (once per attempt).
+  final bool revived;
 
   bool get isPlaying =>
       session != null && session!.status == SessionStatus.playing && !paused;
@@ -49,6 +53,7 @@ class GameState extends Equatable {
     int? Function()? hintArrowId,
     MoveFeedback? Function()? feedback,
     int? attempt,
+    bool? revived,
   }) => GameState(
     level: level ?? this.level,
     session: session ?? this.session,
@@ -56,6 +61,7 @@ class GameState extends Equatable {
     hintArrowId: hintArrowId != null ? hintArrowId() : this.hintArrowId,
     feedback: feedback != null ? feedback() : this.feedback,
     attempt: attempt ?? this.attempt,
+    revived: revived ?? this.revived,
   );
 
   @override
@@ -66,5 +72,6 @@ class GameState extends Equatable {
     hintArrowId,
     feedback,
     attempt,
+    revived,
   ];
 }

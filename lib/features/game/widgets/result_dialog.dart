@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-enum ResultAction { next, replay, home }
+enum ResultAction { next, replay, home, revive }
 
 /// Win (BRD 4.11) and fail (BRD 4.12) screens in one dialog.
 class ResultDialog extends StatelessWidget {
@@ -9,9 +9,10 @@ class ResultDialog extends StatelessWidget {
     required this.coins,
     required this.hasNext,
     super.key,
-  }) : won = true;
+  }) : won = true,
+       canRevive = false;
 
-  const ResultDialog.fail({super.key})
+  const ResultDialog.fail({this.canRevive = false, super.key})
     : won = false,
       stars = 0,
       coins = 0,
@@ -21,6 +22,9 @@ class ResultDialog extends StatelessWidget {
   final int stars;
   final int coins;
   final bool hasNext;
+
+  /// Offer "watch an ad for +1 heart" (opt-in, once per attempt).
+  final bool canRevive;
 
   static Future<ResultAction> show(
     BuildContext context,
@@ -70,6 +74,15 @@ class ResultDialog extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           const SizedBox(height: 20),
+          if (!won && canRevive) ...[
+            FilledButton.icon(
+              key: const Key('result_revive'),
+              icon: const Icon(Icons.ondemand_video_rounded),
+              onPressed: () => pop(ResultAction.revive),
+              label: const Text('Watch ad: +1 heart'),
+            ),
+            const SizedBox(height: 10),
+          ],
           if (won && hasNext) ...[
             FilledButton(
               key: const Key('result_next'),

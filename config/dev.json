@@ -1,4 +1,6 @@
 {
   "FLAVOR": "dev",
-  "LOG_LEVEL": "verbose"
+  "LOG_LEVEL": "verbose",
+  "ADMOB_REWARDED_ID": "ca-app-pub-3940256099942544/5224354917",
+  "ADMOB_BANNER_ID": "ca-app-pub-3940256099942544/9214589741"
 }

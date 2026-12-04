@@ -48,3 +48,8 @@ final class PauseChanged extends GameEvent {
   @override
   List<Object?> get props => [paused];
 }
+
+/// The rewarded ad was watched to the end; continue with one heart.
+final class ReviveRequested extends GameEvent {
+  const ReviveRequested();
+}

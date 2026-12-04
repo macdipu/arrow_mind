@@ -5,9 +5,12 @@ import 'package:arrow_mind/data/models/player_progress.dart';
 import 'package:arrow_mind/data/progress_repository.dart';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/view/game_page.dart';
+import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_pack.dart';
@@ -15,10 +18,14 @@ import '../helpers/test_pack.dart';
 void main() {
   late InMemoryKeyValueStore store;
   late FakeHapticsService haptics;
+  late FakeAudioService audio;
+  late FakeAdsService ads;
 
   setUp(() {
     store = InMemoryKeyValueStore();
     haptics = FakeHapticsService();
+    audio = FakeAudioService();
+    ads = FakeAdsService();
   });
 
   Future<void> boot(WidgetTester tester) async {
@@ -27,6 +34,8 @@ void main() {
         store: store,
         levels: FakeLevelRepository(testPack()),
         haptics: haptics,
+        audio: audio,
+        ads: ads,
         splashDuration: Duration.zero,
       ),
     );
@@ -62,6 +71,8 @@ void main() {
     expect(find.text('Board cleared!'), findsOneWidget);
     expect(find.text('+30 coins'), findsOneWidget);
     expect(haptics.calls, ['tap', 'success']);
+    expect(audio.played, [Sfx.remove, Sfx.win]);
+    expect(audio.music, isTrue);
     expect(ProgressRepository(store).load()!.starsFor('t1'), 3);
 
     await tester.tap(find.byKey(const Key('result_next')));
@@ -155,5 +166,91 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Daily challenge'), findsOneWidget);
     expect(gameBloc(tester).state.level!.id, startsWith('daily-'));
+  });
+
+  // The Flame game ticks forever, so pumpAndSettle never settles on it.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> openLevel2(WidgetTester tester) async {
+    await ProgressRepository(store)
+        .save(const PlayerProgress(bestStars: {'t1': 3}, freeHints: 0));
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  Future<void> loseLevel(WidgetTester tester) async {
+    for (var i = 0; i < 3; i++) {
+      gameBloc(tester).add(const ArrowTapped(0));
+      await tester.pump();
+    }
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('out of hints offers an opt-in ad; reward only if earned', (
+    tester,
+  ) async {
+    await openLevel2(tester);
+    ads.nextReward = false;
+    await tester.tap(find.byKey(const Key('game_hint')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('hint_watch_ad')));
+    await settle(tester);
+    expect(gameBloc(tester).state.hintArrowId, isNull);
+
+    ads.nextReward = true;
+    await tester.tap(find.byKey(const Key('game_hint')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('hint_watch_ad')));
+    await settle(tester);
+    expect(gameBloc(tester).state.hintArrowId, 1);
+    expect(ads.shown, 2);
+  });
+
+  testWidgets('rewarded revive gives one heart, once per attempt', (
+    tester,
+  ) async {
+    await openLevel2(tester);
+    await loseLevel(tester);
+    expect(audio.played.last, Sfx.lose);
+    await tester.tap(find.byKey(const Key('result_revive')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final s = gameBloc(tester).state;
+    expect(s.session!.status, SessionStatus.playing);
+    expect(s.session!.lives, 1);
+
+    gameBloc(tester).add(const ArrowTapped(0));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Out of hearts'), findsOneWidget);
+    expect(find.byKey(const Key('result_revive')), findsNothing);
+  });
+
+  testWidgets('a skipped revive ad gives nothing', (tester) async {
+    await openLevel2(tester);
+    await loseLevel(tester);
+    ads.nextReward = false;
+    await tester.tap(find.byKey(const Key('result_revive')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(gameBloc(tester).state.session!.status, SessionStatus.lost);
+    expect(find.text('Out of hearts'), findsOneWidget);
+  });
+
+  testWidgets('sound switch mutes effects', (tester) async {
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_sound')));
+    await tester.tap(find.byKey(const Key('settings_music')));
+    await tester.pumpAndSettle();
+    expect(audio.sound, isFalse);
+    expect(audio.music, isFalse);
   });
 }

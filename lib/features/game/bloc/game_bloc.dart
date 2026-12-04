@@ -16,6 +16,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     on<HintRequested>(_onHint);
     on<RestartRequested>(_onRestart);
     on<PauseChanged>(_onPause);
+    on<ReviveRequested>(_onRevive);
   }
 
   int _serial = 0;
@@ -76,5 +77,11 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   void _onPause(PauseChanged event, Emitter<GameState> emit) {
     if (state.session == null) return;
     emit(state.copyWith(paused: event.paused));
+  }
+
+  void _onRevive(ReviveRequested event, Emitter<GameState> emit) {
+    final session = state.session?.revive();
+    if (session == null) return;
+    emit(state.copyWith(session: session, revived: true));
   }
 }

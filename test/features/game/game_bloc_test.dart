@@ -126,4 +126,30 @@ void main() {
       ..add(const PauseChanged(paused: true)),
     expect: () => const <GameState>[],
   );
+
+  blocTest<GameBloc, GameState>(
+    'revive after losing continues once with one heart',
+    build: () => GameBloc()
+      ..add(
+        GameStarted(
+          Level(
+            id: 'r',
+            number: 1,
+            board: Board.parse(const ['>.v', '...']),
+            rules: const GameRules(maxLives: 1),
+          ),
+        ),
+      ),
+    act: (b) => b
+      ..add(const ReviveRequested())
+      ..add(const ArrowTapped(0))
+      ..add(const ReviveRequested()),
+    skip: 2,
+    expect: () => [
+      isA<GameState>()
+          .having((s) => s.revived, 'revived', true)
+          .having((s) => s.session!.lives, 'lives', 1)
+          .having((s) => s.isPlaying, 'playing', true),
+    ],
+  );
 }

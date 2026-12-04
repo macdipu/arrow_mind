@@ -10,6 +10,9 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 - Removing an arrow never adds a blocker, so levels have no dead ends and the solver is greedy (ADR-0003).
 - Level ids (`p1-001`...) key saved progress: never reuse an id for a different board. Changing `tool/level_gen/level_gen.dart` or its seeds rewrites generated boards, so bump the pack `version` if levels already shipped.
 
+## Working rules
+- Keep working through `progress/TASKS.md` until nothing is open. If a task needs the owner and they are away, mark it BLOCKED (reason) and start the next TODO; stop only when every open task is blocked, then list the blockers.
+
 ## Decisions
 - State: flutter_bloc + flame_bloc (ADR-0001).
 - Look: code-drawn vector tiles, palette per theme, no bitmap game art (ADR-0002).

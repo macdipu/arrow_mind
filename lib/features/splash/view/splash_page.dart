@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:arrow_mind/app/app_info.dart';
+import 'package:arrow_mind/data/models/game_settings.dart';
 import 'package:arrow_mind/features/home/view/home_page.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
+import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/widgets/arrow_mind_logo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,11 +34,16 @@ class _SplashPageState extends State<SplashPage> {
   Future<void> _boot() async {
     setState(() => _error = null);
     context.read<ProgressCubit>().load();
-    context.read<SettingsCubit>().load();
+    final settings = context.read<SettingsCubit>()..load();
+    final audio = context.read<AudioService>();
+    final ads = context.read<AdsService>();
     try {
       await Future.wait([
         context.read<LevelPackCubit>().load(),
         Future<void>.delayed(widget.minDuration),
+        _startAudio(audio, settings.state),
+        // Consent form (if required) shows here, before any ad request.
+        _quietly(ads.init()),
       ]);
     } on Object catch (e) {
       if (mounted) setState(() => _error = e);
@@ -49,6 +57,22 @@ class _SplashPageState extends State<SplashPage> {
             FadeTransition(opacity: animation, child: child),
       ),
     );
+  }
+
+  static Future<void> _startAudio(AudioService audio, GameSettings s) =>
+      _quietly(() async {
+        await audio.init();
+        await audio.configure(music: s.music, sound: s.sound);
+      }());
+
+  /// Audio and ads are optional extras: a failure must never stop the game
+  /// from opening.
+  static Future<void> _quietly(Future<void> work) async {
+    try {
+      await work;
+    } on Object catch (e) {
+      debugPrint('Optional service failed to start: $e');
+    }
   }
 
   @override

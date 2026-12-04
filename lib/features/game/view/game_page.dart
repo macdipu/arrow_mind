@@ -10,6 +10,8 @@ import 'package:arrow_mind/features/game/widgets/result_dialog.dart';
 import 'package:arrow_mind/features/game/widgets/tutorial_banner.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
+import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
 import 'package:flame/game.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -107,14 +109,17 @@ class _GameViewState extends State<GameView> {
 
   bool get _vibrate => context.read<SettingsCubit>().state.vibration;
 
+  AudioService get _audio => context.read<AudioService>();
+
   void _onFeedback(BuildContext context, GameState state) {
-    if (!_vibrate) return;
-    final haptics = context.read<HapticsService>();
+    final haptics = _vibrate ? context.read<HapticsService>() : null;
     switch (state.feedback?.result) {
       case ArrowRemoved():
-        haptics.tap();
+        _audio.play(Sfx.remove);
+        haptics?.tap();
       case ArrowBlocked():
-        haptics.mistake();
+        _audio.play(Sfx.block);
+        haptics?.mistake();
       case MoveIgnored() || null:
         break;
     }
@@ -127,6 +132,7 @@ class _GameViewState extends State<GameView> {
       case SessionStatus.playing:
         return;
       case SessionStatus.won:
+        _audio.play(Sfx.win);
         if (_vibrate) context.read<HapticsService>().success();
         final stars = Rewards.stars(
           mistakes: session.mistakes,
@@ -148,14 +154,30 @@ class _GameViewState extends State<GameView> {
         if (!mounted) return;
         _onResult(action);
       case SessionStatus.lost:
+        _audio.play(Sfx.lose);
         await Future<void>.delayed(const Duration(milliseconds: 350));
-        if (!mounted) return;
-        final action = await ResultDialog.show(
-          this.context,
-          const ResultDialog.fail(),
-        );
-        if (!mounted) return;
-        _onResult(action);
+        await _showFail();
+    }
+  }
+
+  /// Fail dialog with an opt-in rewarded revive, once per attempt
+  /// (ADR-0005). No reward unless the ad reports it was earned.
+  Future<void> _showFail() async {
+    final ads = context.read<AdsService>();
+    while (mounted) {
+      final bloc = context.read<GameBloc>();
+      final action = await ResultDialog.show(
+        context,
+        ResultDialog.fail(canRevive: !bloc.state.revived),
+      );
+      if (!mounted) return;
+      if (action != ResultAction.revive) return _onResult(action);
+      if (await ads.showRewarded()) {
+        bloc.add(const ReviveRequested());
+        return;
+      }
+      if (!mounted) return;
+      _snack('No ad finished, so no extra heart. Try again or retry.');
     }
   }
 
@@ -174,6 +196,8 @@ class _GameViewState extends State<GameView> {
         context.read<GameBloc>().add(const RestartRequested());
       case ResultAction.home:
         Navigator.of(context).pop();
+      case ResultAction.revive:
+        break;
     }
   }
 
@@ -198,24 +222,61 @@ class _GameViewState extends State<GameView> {
     }
   }
 
+  /// Free hint, else coins, else an opt-in rewarded ad (ADR-0005).
   Future<void> _onHint() async {
     final bloc = context.read<GameBloc>();
     if (!bloc.state.canHint) return;
-    final paid = await context.read<ProgressCubit>().spendHint();
-    if (!mounted) return;
-    if (paid) {
-      bloc.add(const HintRequested());
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Not enough coins. A hint costs ${Rewards.hintCost}; '
-            'win levels to earn more.',
-          ),
+    final progress = context.read<ProgressCubit>();
+    if (progress.canAffordHint) {
+      if (await progress.spendHint()) bloc.add(const HintRequested());
+      if (mounted) _audio.play(Sfx.hint);
+      return;
+    }
+    final watch = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Out of hints'),
+        content: const Text(
+          'Watch a short ad for a free hint? '
+          'You can also win levels to earn coins.',
         ),
-      );
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('No thanks'),
+          ),
+          FilledButton(
+            key: const Key('hint_watch_ad'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Watch ad'),
+          ),
+        ],
+      ),
+    );
+    if (watch != true || !mounted) return;
+    if (await context.read<AdsService>().showRewarded()) {
+      bloc.add(const HintRequested());
+      if (mounted) _audio.play(Sfx.hint);
+    } else if (mounted) {
+      _snack('No ad available right now. Try again later.');
     }
   }
+
+  // Floats above the control bar so it never covers Undo or Hint.
+  void _snack(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.paddingOf(context).bottom + _controlsHeight + 12,
+        ),
+      ),
+    );
 
   @override
   Widget build(BuildContext context) {

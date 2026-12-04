@@ -3,6 +3,7 @@ import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/levels/widgets/level_tile.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/progress/progression.dart';
+import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +30,7 @@ class LevelSelectPage extends StatelessWidget {
           'Levels  ${progress.completedCount(pack)}/${pack.levels.length}',
         ),
       ),
+      bottomNavigationBar: context.read<AdsService>().banner(),
       body: CustomScrollView(
         slivers: [
           for (final MapEntry(key: band, value: indexes) in groups.entries) ...[

@@ -152,4 +152,32 @@ void main() {
       SessionStatus.won,
     );
   });
+
+  group('revive', () {
+    test('a lost attempt continues with one heart', () {
+      var s = PuzzleSession.start(board, rules: const GameRules(maxLives: 1));
+      (s, _) = s.tap(0);
+      expect(s.status, SessionStatus.lost);
+      final revived = s.revive()!;
+      expect(revived.status, SessionStatus.playing);
+      expect(revived.lives, 1);
+      expect(revived.mistakes, 1);
+      expect(revived.tap(1).$2, isA<ArrowRemoved>());
+    });
+
+    test('only lost attempts with lives can revive', () {
+      final playing = PuzzleSession.start(board);
+      expect(playing.revive(), isNull);
+      var zen = PuzzleSession.start(board, rules: GameRules.zen);
+      (zen, _) = zen.tap(0);
+      expect(zen.revive(), isNull);
+      var lost = PuzzleSession.start(
+        board,
+        rules: const GameRules(maxLives: 1),
+      );
+      (lost, _) = lost.tap(0);
+      expect(lost.revive(lives: 0), isNull);
+      expect(lost.revive(lives: 9)!.lives, 1);
+    });
+  });
 }

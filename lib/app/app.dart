@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arrow_mind/app/app_info.dart';
 import 'package:arrow_mind/app/theme.dart';
 import 'package:arrow_mind/data/key_value_store.dart';
@@ -9,15 +11,20 @@ import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
 import 'package:arrow_mind/features/splash/view/splash_page.dart';
+import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Root widget. Dependencies come in from main() so tests can pass fakes.
+/// Root widget. Services come in from main() so tests pass fakes and never
+/// touch real ads or audio.
 class App extends StatelessWidget {
   const App({
     required this.store,
     required this.levels,
+    required this.audio,
+    required this.ads,
     this.haptics = const DeviceHapticsService(),
     this.splashDuration = const Duration(milliseconds: 900),
     super.key,
@@ -25,32 +32,44 @@ class App extends StatelessWidget {
 
   final KeyValueStore store;
   final LevelRepository levels;
+  final AudioService audio;
+  final AdsService ads;
   final HapticsService haptics;
   final Duration splashDuration;
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider<HapticsService>.value(
-      value: haptics,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<HapticsService>.value(value: haptics),
+        RepositoryProvider<AudioService>.value(value: audio),
+        RepositoryProvider<AdsService>.value(value: ads),
+      ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => ProgressCubit(ProgressRepository(store))),
           BlocProvider(create: (_) => SettingsCubit(SettingsRepository(store))),
           BlocProvider(create: (_) => LevelPackCubit(levels)),
         ],
-        child: BlocSelector<SettingsCubit, GameSettings, ThemeChoice>(
-          selector: (s) => s.theme,
-          builder: (context, theme) => MaterialApp(
-            title: AppInfo.name,
-            debugShowCheckedModeBanner: false,
-            theme: buildTheme(Brightness.light),
-            darkTheme: buildTheme(Brightness.dark),
-            themeMode: switch (theme) {
-              ThemeChoice.system => ThemeMode.system,
-              ThemeChoice.light => ThemeMode.light,
-              ThemeChoice.dark => ThemeMode.dark,
-            },
-            home: SplashPage(minDuration: splashDuration),
+        // Switches in Settings take effect immediately.
+        child: BlocListener<SettingsCubit, GameSettings>(
+          listenWhen: (a, b) => a.music != b.music || a.sound != b.sound,
+          listener: (_, s) =>
+              unawaited(audio.configure(music: s.music, sound: s.sound)),
+          child: BlocSelector<SettingsCubit, GameSettings, ThemeChoice>(
+            selector: (s) => s.theme,
+            builder: (context, theme) => MaterialApp(
+              title: AppInfo.name,
+              debugShowCheckedModeBanner: false,
+              theme: buildTheme(Brightness.light),
+              darkTheme: buildTheme(Brightness.dark),
+              themeMode: switch (theme) {
+                ThemeChoice.system => ThemeMode.system,
+                ThemeChoice.light => ThemeMode.light,
+                ThemeChoice.dark => ThemeMode.dark,
+              },
+              home: SplashPage(minDuration: splashDuration),
+            ),
           ),
         ),
       ),

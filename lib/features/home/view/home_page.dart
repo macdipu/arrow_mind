@@ -6,6 +6,7 @@ import 'package:arrow_mind/features/levels/view/level_select_page.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/progress/progression.dart';
 import 'package:arrow_mind/features/settings/view/settings_page.dart';
+import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/widgets/arrow_mind_logo.dart';
 import 'package:arrow_mind/widgets/stat_chip.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,6 +43,7 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
+      bottomNavigationBar: context.read<AdsService>().banner(),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

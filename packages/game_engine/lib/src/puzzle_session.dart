@@ -111,6 +111,18 @@ class PuzzleSession extends Equatable {
     );
   }
 
+  /// Rewarded recovery (BRD 4.7): back to playing with [lives] hearts.
+  /// Only from a lost attempt under rules that use lives.
+  PuzzleSession? revive({int lives = 1}) {
+    if (status != SessionStatus.lost || !rules.hasLives || lives <= 0) {
+      return null;
+    }
+    return _copy(
+      lives: lives.clamp(1, rules.maxLives),
+      status: SessionStatus.playing,
+    );
+  }
+
   /// Fresh attempt on the same level and rules.
   PuzzleSession restart() => PuzzleSession.start(initialBoard, rules: rules);
 
