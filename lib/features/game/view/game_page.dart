@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:arrow_mind/data/models/active_game.dart';
+import 'package:arrow_mind/features/achievements/achievements.dart';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/game/flame/arrow_mind_game.dart';
@@ -12,6 +13,7 @@ import 'package:arrow_mind/features/game/widgets/hud_metrics.dart';
 import 'package:arrow_mind/features/game/widgets/pause_dialog.dart';
 import 'package:arrow_mind/features/game/widgets/result_dialog.dart';
 import 'package:arrow_mind/features/game/widgets/tutorial_banner.dart';
+import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
 import 'package:arrow_mind/features/stats/cubit/stats_cubit.dart';
@@ -171,6 +173,26 @@ class _GameViewState extends State<GameView> {
     Navigator.of(context).pop();
   }
 
+  /// Unlocks achievements this win completed and pays their coins (T6.3).
+  Future<List<Achievement>> _unlockAchievements(
+    ProgressCubit progress,
+    LevelPack? pack,
+  ) async {
+    if (pack == null) return const [];
+    final earned = Achievement.newlyEarned(
+      AchievementContext(
+        progress: progress.state,
+        stats: _stats.state,
+        pack: pack,
+      ),
+    );
+    await progress.unlockAchievements(
+      earned.map((a) => a.id),
+      earned.fold(0, (sum, a) => sum + a.coins),
+    );
+    return earned;
+  }
+
   /// Counts attempts and hints, and runs the play clock while the board
   /// is live (not paused, not over).
   void _track(BuildContext context, GameState state) {
@@ -224,15 +246,14 @@ class _GameViewState extends State<GameView> {
       case SessionStatus.playing:
         return;
       case SessionStatus.won:
-        unawaited(
-          _stats.attemptWon(
-            _level.id,
-            moves: session.moves,
-            mistakes: session.mistakes,
-          ),
-        );
+        final packs = context.read<LevelPackCubit>();
         _audio.play(Sfx.win);
         if (_vibrate) context.read<HapticsService>().success();
+        await _stats.attemptWon(
+          _level.id,
+          moves: session.moves,
+          mistakes: session.mistakes,
+        );
         final stars = Rewards.stars(
           mistakes: session.mistakes,
           hintsUsed: session.hintsUsed,
@@ -240,6 +261,7 @@ class _GameViewState extends State<GameView> {
         final coins = widget.page.isDaily
             ? await progress.recordDailyWin(_level.id)
             : await progress.recordWin(_level.id, stars);
+        final earned = await _unlockAchievements(progress, packs.state);
         // Let the last arrow finish flying before covering the board.
         await Future<void>.delayed(const Duration(milliseconds: 450));
         if (!mounted) return;
@@ -256,6 +278,7 @@ class _GameViewState extends State<GameView> {
               final day? => progress.dailyStreak(day),
               null => null,
             },
+            achievements: [for (final a in earned) a.title],
           ),
         );
         if (!mounted) return;

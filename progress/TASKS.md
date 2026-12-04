@@ -119,12 +119,12 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
   - [ ] Stats section on a new Profile/Rewards page (T6.4).
 
 ### T6.3 Achievements (M)
-**TODO**
+**DONE** (2026-12-05)
 - Goal: BRD §6 achievements.
 - Steps:
-  - [ ] Define ~15 achievements as data (first clear, 10 perfect levels, finish a band, 7-day streak, no-hint expert...).
-  - [ ] `AchievementService` evaluates after each win from progress + stats; unlock toast; coin rewards.
-  - [ ] Tests for every rule.
+  - [x] 16 achievements as data (`lib/features/achievements/achievements.dart`): clears, perfects, band clears, flawless band, expert 3 stars, streaks, arrows, play time.
+  - [x] Evaluated after each win (pure `Achievement.newlyEarned`); saved in `PlayerProgress.achievements`; coins paid; titles listed in the win dialog.
+  - [x] Tests for every rule and the win flow.
 - Depends on: T6.2.
 
 ### T6.4 Rewards / profile screen (S)

@@ -47,6 +47,18 @@ class ProgressCubit extends Cubit<PlayerProgress> {
     return Rewards.dailyCoins;
   }
 
+  /// Records achievements by id and pays their [coins] in total.
+  Future<void> unlockAchievements(Iterable<String> ids, int coins) async {
+    final fresh = ids.where((id) => !state.achievements.contains(id));
+    if (fresh.isEmpty) return;
+    await _save(
+      state.copyWith(
+        achievements: {...state.achievements, ...fresh},
+        coins: state.coins + coins,
+      ),
+    );
+  }
+
   /// Current daily streak as of [today].
   int dailyStreak(DateTime today) =>
       DailyChallenge.streak(state.dailyWins, today);

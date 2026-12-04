@@ -81,6 +81,12 @@ void main() {
     expect(ProgressRepository(store).load()!.starsFor('t1'), 3);
     final stats = StatsRepository(store).load()!;
     expect(stats.wins, 1);
+    // First clear with 3 stars unlocks two achievements, paid in coins.
+    expect(find.text('First steps'), findsOneWidget);
+    expect(find.text('Clean sweep'), findsOneWidget);
+    final saved = ProgressRepository(store).load()!;
+    expect(saved.achievements, {'first_clear', 'perfect_1'});
+    expect(saved.coins, 30 + 10 + 10);
     expect(stats.forLevel('t1').attempts, 1);
     expect(stats.forLevel('t1').bestMoves, 1);
 

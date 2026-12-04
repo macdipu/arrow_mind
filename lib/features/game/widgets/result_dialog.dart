@@ -12,6 +12,7 @@ class ResultDialog extends StatelessWidget {
     required this.coins,
     required this.hasNext,
     this.streak,
+    this.achievements = const [],
     super.key,
   }) : won = true,
        canRevive = false;
@@ -21,7 +22,8 @@ class ResultDialog extends StatelessWidget {
       stars = 0,
       coins = 0,
       hasNext = false,
-      streak = null;
+      streak = null,
+      achievements = const [];
 
   final bool won;
   final int stars;
@@ -30,6 +32,9 @@ class ResultDialog extends StatelessWidget {
 
   /// Daily streak after this win; null for pack levels.
   final int? streak;
+
+  /// Titles of achievements this win unlocked.
+  final List<String> achievements;
 
   /// Offer "watch an ad for +1 heart" (opt-in, once per attempt).
   final bool canRevive;
@@ -79,6 +84,26 @@ class ResultDialog extends StatelessWidget {
             coins > 0 ? '+$coins coins' : 'No new coins',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
           ),
+          for (final title in achievements) ...[
+            const SizedBox(height: 6),
+            Row(
+              key: Key('result_achievement_$title'),
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.emoji_events_rounded, color: GameColors.gold),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (streak case final days? when days > 0) ...[
             const SizedBox(height: 6),
             Row(

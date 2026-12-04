@@ -8,11 +8,13 @@ class PlayerProgress extends Equatable {
     this.coins = 0,
     this.freeHints = startingHints,
     this.dailyWins = const {},
+    this.achievements = const {},
   });
 
   factory PlayerProgress.fromJson(Map<String, Object?> json) {
     final stars = json['bestStars'];
     final daily = json['dailyWins'];
+    final achieved = json['achievements'];
     return PlayerProgress(
       bestStars: {
         if (stars is Map)
@@ -24,6 +26,11 @@ class PlayerProgress extends Equatable {
       dailyWins: {
         if (daily is List)
           for (final id in daily)
+            if (id is String) id,
+      },
+      achievements: {
+        if (achieved is List)
+          for (final id in achieved)
             if (id is String) id,
       },
     );
@@ -39,6 +46,9 @@ class PlayerProgress extends Equatable {
   /// Ids of won daily challenges (`daily-YYYY-MM-DD`).
   final Set<String> dailyWins;
 
+  /// Ids of unlocked achievements (T6.3).
+  final Set<String> achievements;
+
   bool isCompleted(String levelId) => bestStars.containsKey(levelId);
 
   int starsFor(String levelId) => bestStars[levelId] ?? 0;
@@ -50,11 +60,13 @@ class PlayerProgress extends Equatable {
     int? coins,
     int? freeHints,
     Set<String>? dailyWins,
+    Set<String>? achievements,
   }) => PlayerProgress(
     bestStars: bestStars ?? this.bestStars,
     coins: coins ?? this.coins,
     freeHints: freeHints ?? this.freeHints,
     dailyWins: dailyWins ?? this.dailyWins,
+    achievements: achievements ?? this.achievements,
   );
 
   Map<String, Object?> toJson() => {
@@ -62,11 +74,18 @@ class PlayerProgress extends Equatable {
     'coins': coins,
     'freeHints': freeHints,
     'dailyWins': dailyWins.toList()..sort(),
+    'achievements': achievements.toList()..sort(),
   };
 
   static int _nonNegative(Object? v, int fallback) =>
       v is int && v >= 0 ? v : fallback;
 
   @override
-  List<Object?> get props => [bestStars, coins, freeHints, dailyWins];
+  List<Object?> get props => [
+    bestStars,
+    coins,
+    freeHints,
+    dailyWins,
+    achievements,
+  ];
 }
