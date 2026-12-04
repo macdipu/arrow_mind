@@ -43,8 +43,7 @@ class GameState extends Equatable {
 
   bool get canUndo => isPlaying && session!.canUndo;
 
-  bool get canHint =>
-      isPlaying && hintArrowId == null && _hasHint(session!);
+  bool get canHint => isPlaying && hintArrowId == null && _hasHint(session!);
 
   // The hint runs the solver; widgets ask on every rebuild, so remember
   // the answer per (immutable) session (T5.8).
