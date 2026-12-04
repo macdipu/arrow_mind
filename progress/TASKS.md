@@ -54,7 +54,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Files: `board_component.dart`, new `celebration_component.dart`.
 
 ### T5.4 App icon and native splash (S)
-**TODO**
+**DONE** (2026-12-05): `lib/widgets/brand_mark.dart` (snake-arrow mark, shared with the in-app logo); `tool/asset_gen/icon_gen_test.dart` writes Android legacy + adaptive (with monochrome) icons, `docs/store/icon-512.png`, iOS AppIcon set; native splash in brand night colour (`values-v31`, `launch_background.xml`). Verified on emulator. No `image` package needed: dart:ui under `flutter test`.
 - Goal: branded launcher icon and Android 12+ splash from the logo motif (ADR-0002).
 - Steps:
   - [ ] `tool/gen_icon.dart` with the `image` package (dev dependency): draw the 2x2 chevron mark; write `mipmap-*/ic_launcher.png`, adaptive icon foreground/background XML, Play Store 512 px icon, iOS `AppIcon` set.
