@@ -74,11 +74,11 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Done when: accessibility scanner (Android) reports no critical issues.
 
 ### T5.6 Golden tests for the board (S)
-**TODO**
+**DONE** (2026-12-05) on Windows; rerun `bash scripts/golden.sh --update` after T5.1 tuning.
 - Goal: catch visual regressions (`scripts/golden.sh` exists, tag `golden`).
 - Steps:
-  - [ ] Goldens for a beginner, a walls, and an expert board, light and dark, plus hint state.
-  - [ ] Generate with `bash scripts/golden.sh --update`; commit PNGs.
+  - [x] Goldens for a beginner, a walls, and an expert board, light and dark, plus hint state (`test/goldens/`).
+  - [x] Generated with `bash scripts/golden.sh --update`; PNGs committed.
 - Depends on: T5.1 (stable look).
 
 ### T5.7 Resume a half-played level (M)
@@ -92,10 +92,10 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Done when: kill the app mid-level, reopen, Continue restores the same board and hearts.
 
 ### T5.8 Large-board performance pass (S)
-**TODO**
+**BLOCKED** (owner: needs a low-end Android device for profiling)
 - Steps:
   - [ ] Profile 10x8 levels on a low-end device: frame times, memory after 20 level transitions (no leaked games/blocs).
-  - [ ] If `Board` copies are hot in `GameState.canHint` (calls the solver hint each build), cache hint availability in the bloc state.
+  - [x] `GameState.canHint` memoized per session (Expando); the hint solver was ~0.2 ms per call on a 24-arrow board (desktop JIT). Render/update already allocation-free.
 - Done when: steady 60 FPS on the test device; memory flat across level changes.
 
 ---

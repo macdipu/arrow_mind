@@ -44,7 +44,13 @@ class GameState extends Equatable {
   bool get canUndo => isPlaying && session!.canUndo;
 
   bool get canHint =>
-      isPlaying && hintArrowId == null && session!.hint() != null;
+      isPlaying && hintArrowId == null && _hasHint(session!);
+
+  // The hint runs the solver; widgets ask on every rebuild, so remember
+  // the answer per (immutable) session (T5.8).
+  static final Expando<bool> _hints = Expando('hint');
+
+  static bool _hasHint(PuzzleSession s) => _hints[s] ??= s.hint() != null;
 
   GameState copyWith({
     Level? level,
