@@ -1,54 +1,235 @@
 # Task board
 
 Status words: TODO, IN PROGRESS (machine, date), BLOCKED (reason), DONE (date).
-Milestones follow the BRD roadmap (`docs/BRD.md` §15).
+Milestones follow the BRD roadmap (`docs/BRD.md` §15). Size: S = under half a day, M = 1-2 days, L = 3+ days.
+Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom unless a dependency says otherwise.
 
-## M0: Project setup
-**DONE (2026-12-04)**
-- [x] Converted the copied flutter_game_template in place: package com.chowdhuryelab.arrow_mind, display name ArrowMind
-- [x] BRD stored in `docs/BRD.md`; `docs/GAME_DESIGN.md`; ADR-0002 (look), ADR-0003 (model, solver, generator)
-- [x] Git remote switched to HTTPS (owner pushes with a token)
+## Done
+- **M0 Project setup** DONE (2026-12-04): template converted, BRD, GAME_DESIGN, ADR-0002/0003, HTTPS remote.
+- **M1 Puzzle engine** DONE (2026-12-04): board, session, solver, generator, packs, rewards, daily; 62 tests.
+- **M2 Levels** DONE (2026-12-04): 6 tutorials + 74 generated (`assets/levels/pack_01.json`), validated in tests.
+- **M3 Rendering and gameplay** DONE (2026-12-04): GameBloc, Flame board and effects, HUD, pause, win/fail, haptics.
+- **M4 App UI and persistence** DONE (2026-12-04): splash, home, level select, settings, local saves; 37 app tests.
 
-## M1: Puzzle engine (BRD phase 2, 5.3, 5.4)
-**DONE (2026-12-04)**
-- [x] Board, Arrow, Cell, Direction, walls; ASCII level format
-- [x] PuzzleSession: tap validation, lives/penalty rules, undo with limit, restart, hints, win/lose
-- [x] Greedy solver (layers, stuck arrows), best-hint, difficulty estimate
-- [x] Seeded generator (reverse construction), engine PRNG, canonical key for duplicates
-- [x] Level / LevelPack JSON, pack validation, rewards, daily challenge
-- [x] 62 engine tests
-
-## M2: Levels (BRD 5.1-5.3)
-**DONE (2026-12-04)**
-- [x] 6 handcrafted tutorial levels (`tool/levels/handcrafted.json`)
-- [x] `tool/gen_levels.dart` builds `assets/levels/pack_01.json` (80 levels, banded, validated)
-- [x] App test validates the shipped pack (solvable, unique, ordered, fits a phone)
-
-## M3: Game rendering and gameplay (BRD phases 3-5)
-**DONE (2026-12-04)**
-- [x] GameBloc over PuzzleSession (ADR-0001)
-- [x] Flame board: arrow/wall components, fit-to-screen layout, fly-out, bump + flash, pop-in on undo, hint pulse
-- [x] HUD: level, hearts, moves, pause, undo, restart, hint; tutorial banner
-- [x] Pause (also on app hide), win and fail dialogs, next level
-- [x] Haptics behind HapticsService, gated by settings
-
-## M4: App UI and persistence (BRD phases 6-7)
-**DONE (2026-12-04)**
-- [x] Splash, Home (continue, levels, daily, stats), Level select (bands, stars, locks), Settings
-- [x] Progress, coins, hints, daily wins, settings saved via shared_preferences (KeyValueStore + fake)
-- [x] Light/dark theme choice
-- [x] Widget flow tests (play to win, fail, pause, hint, settings, daily)
+---
 
 ## M5: Polish (BRD phase 8)
-**TODO**
-- [ ] Run on a real device; tune tile sizes, animation timing and colours (not yet seen on hardware)
-- [ ] Audio: generate SFX/music in `tool/`, pick a player (flame_audio?), wire the Music/Sound toggles (they save but play nothing yet)
-- [ ] App icon + Android splash from the logo motif via a generator in `tool/`
-- [ ] Win animation on the board (BRD 4.11 asks for one; now only the dialog)
-- [ ] Accessibility: semantics labels for arrows, text scale check
 
-## M6: Release prep (BRD phases 9-10)
+### T5.1 Device run and feel tuning (M)
 **TODO**
-- [ ] Port T1 shared pieces from the template: AdsService (test ids) for opt-in rewarded hints / extra life, AnalyticsService
-- [ ] Signing config from key.properties, R8 rules, privacy policy page hosted (Settings text is in-app only)
-- [ ] Device matrix testing, release AAB
+- Goal: the game feels right on real phones before more features land on top.
+- Steps:
+  - [ ] Run on a small (5", 360dp) and a large (6.7") Android device or emulator, debug and `--profile`.
+  - [ ] Play levels 1-10 and a few expert levels; note tile size, tap accuracy, readability of arrow colours in light and dark.
+  - [ ] Tune `ArrowComponent` timings (`_flyTime`, bump duration, flash), `BoardComponent._maxTile`, HUD heights in `GamePage`.
+  - [ ] Check DevTools frame chart on a 10x8 level: no jank on fly-out bursts; no allocations in `render`.
+  - [ ] Check back button, rotation lock, app resume (pause dialog appears once).
+- Files: `lib/features/game/flame/*`, `lib/features/game/view/game_page.dart`.
+- Done when: owner signs off the feel; notes and changed constants recorded in `progress/MEMORY.md`.
+
+### T5.2 Audio: generated sounds and music (L)
+**TODO**
+- Goal: Music and Sound toggles do something (BRD 4.13, 14). Audio made by code (CLAUDE.md §4).
+- Decision first: player package. Recommended `flame_audio` (already cached, wraps audioplayers). Write ADR-0004 (audio approach).
+- Steps:
+  - [ ] `tool/gen_audio.dart`: synthesize 16-bit mono WAV from seeded oscillators + envelopes: `tap.wav`, `remove.wav` (rising whoosh), `block.wav` (low thud), `win.wav` (arpeggio), `lose.wav`, `ui.wav`, and a 30-60 s calm music loop (`music_loop.wav` or OGG if a pure-Dart encoder is not worth it).
+  - [ ] Hook into `scripts/gen_assets.sh`; output to `assets/audio/`; register in `pubspec.yaml`.
+  - [ ] `lib/services/audio_service.dart`: `AudioService` interface (`playSfx(Sfx)`, `startMusic()`, `stopMusic()`, `pauseAll()`), `FlameAudioService`, `FakeAudioService`.
+  - [ ] Provide in `App`; play from `GameView` listeners (same places as haptics); music on home and game, respects `settings.music`; pause on `AppLifecycleListener.onHide`.
+  - [ ] Tests: fake service records calls in `app_flow_test.dart`; generator test checks WAV header and length.
+- Done when: toggles mute/unmute instantly, no sound when off, music stops in background.
+- Depends on: ADR-0004.
+
+### T5.3 Board win and fail animation (S)
+**TODO**
+- Goal: BRD 4.11/4.12 ask for a completion and failure animation, not only a dialog.
+- Steps:
+  - [ ] Win: board panel pulse + short particle burst (Flame `ParticleSystemComponent`, cached paints) before the dialog's 450 ms delay.
+  - [ ] Fail: remaining arrows shake once and dim.
+  - [ ] Respect a "reduce motion" flag (see T5.5).
+  - [ ] Flame test: effects added on status change.
+- Files: `board_component.dart`, new `celebration_component.dart`.
+
+### T5.4 App icon and native splash (S)
+**TODO**
+- Goal: branded launcher icon and Android 12+ splash from the logo motif (ADR-0002).
+- Steps:
+  - [ ] `tool/gen_icon.dart` with the `image` package (dev dependency): draw the 2x2 chevron mark; write `mipmap-*/ic_launcher.png`, adaptive icon foreground/background XML, Play Store 512 px icon, iOS `AppIcon` set.
+  - [ ] Android splash: `values/styles.xml` + `values-v31` `windowSplashScreenAnimatedIcon`, background colour `#0F1626`.
+  - [ ] Add to `scripts/gen_assets.sh`.
+- Done when: icon looks right on launcher (round, squircle masks) and splash matches the Flutter splash colour.
+
+### T5.5 Accessibility (M)
+**TODO**
+- Goal: BRD 12 accessibility row.
+- Steps:
+  - [ ] Semantics: each arrow announces "Arrow pointing up, row 2 column 3"; HUD buttons have labels (most have tooltips already).
+  - [ ] Text scale 200%: home, level select, dialogs do not overflow (widget tests with `textScaler`).
+  - [ ] Colour-blind check of the four direction hues (shape already carries meaning); adjust palette if two hues collide under deuteranopia simulation.
+  - [ ] "Reduce motion" setting (or follow `MediaQuery.disableAnimations`): shorter fly-out, no bump travel.
+  - [ ] Minimum touch target 48 dp: on 10x8 boards tiles are ~44 dp on a 360 dp screen; decide max board size or zoom.
+- Done when: accessibility scanner (Android) reports no critical issues.
+
+### T5.6 Golden tests for the board (S)
+**TODO**
+- Goal: catch visual regressions (`scripts/golden.sh` exists, tag `golden`).
+- Steps:
+  - [ ] Goldens for a beginner, a walls, and an expert board, light and dark, plus hint state.
+  - [ ] Generate with `bash scripts/golden.sh --update`; commit PNGs.
+- Depends on: T5.1 (stable look).
+
+### T5.7 Resume a half-played level (M)
+**TODO**
+- Goal: BRD 4.10 "preserve board state" and BRD 9 "active game state".
+- Steps:
+  - [ ] Engine: `PuzzleSession.toJson/fromJson` (board, lives, moves, mistakes, undos, hints, history); tests.
+  - [ ] `ActiveGameRepository` (key `active.v1`), saved on every state change and on app hide; cleared on win/fail/home.
+  - [ ] Home "Continue" resumes the saved attempt if its level id still exists and the pack version matches; otherwise discard.
+  - [ ] `GameStarted` gets an optional saved session.
+- Done when: kill the app mid-level, reopen, Continue restores the same board and hearts.
+
+### T5.8 Large-board performance pass (S)
+**TODO**
+- Steps:
+  - [ ] Profile 10x8 levels on a low-end device: frame times, memory after 20 level transitions (no leaked games/blocs).
+  - [ ] If `Board` copies are hot in `GameState.canHint` (calls the solver hint each build), cache hint availability in the bloc state.
+- Done when: steady 60 FPS on the test device; memory flat across level changes.
+
+---
+
+## M6: Retention features (BRD §6, medium priority)
+
+### T6.1 Daily challenge screen and streaks (M)
+**TODO**
+- Goal: BRD 7.1 #11 Daily Challenge screen; BRD §6 streak system.
+- Steps:
+  - [ ] `PlayerProgress`: `dailyStreak`, `bestStreak`, `lastDailyDate`; streak logic in a pure function (engine or `progression.dart`) with tests (timezone: local calendar day).
+  - [ ] Daily page: today's board preview, streak count, last 7 days calendar, Play button; win dialog shows streak.
+  - [ ] Streak reward: +1 free hint every 7 days (no real-money value, CLAUDE.md §5).
+- Done when: streak survives restarts and resets after a missed day.
+
+### T6.2 Statistics (S)
+**TODO**
+- Goal: BRD 9 game statistics.
+- Steps:
+  - [ ] Track per level: attempts, best moves, mistakes; totals: levels won, hints used, play time.
+  - [ ] Stats section on a new Profile/Rewards page (T6.4).
+
+### T6.3 Achievements (M)
+**TODO**
+- Goal: BRD §6 achievements.
+- Steps:
+  - [ ] Define ~15 achievements as data (first clear, 10 perfect levels, finish a band, 7-day streak, no-hint expert...).
+  - [ ] `AchievementService` evaluates after each win from progress + stats; unlock toast; coin rewards.
+  - [ ] Tests for every rule.
+- Depends on: T6.2.
+
+### T6.4 Rewards / profile screen (S)
+**TODO**
+- Goal: BRD 7.1 #12 Rewards screen: coins, hints, stars per band, achievements, stats.
+- Depends on: T6.2, T6.3.
+
+### T6.5 Difficulty modes (S)
+**TODO**
+- Goal: BRD §6 Easy/Normal/Hard/Expert modes via `GameRules` presets (lives 5/3/2/1, undo limits).
+- Steps:
+  - [ ] Setting in Settings; applied in `GameStarted` unless the level is a tutorial.
+  - [ ] Stars only count in Normal or harder (decide; record in GAME_DESIGN).
+
+### T6.6 Extra themes (M)
+**TODO**
+- Goal: BRD §6 multiple themes (neon, paper...). Cosmetic, bought with coins.
+- Steps:
+  - [ ] `BoardPalette` per theme + Material seed; `ThemeChoice` becomes a theme id.
+  - [ ] Theme picker with previews; unlock with coins (no gambling mechanics).
+
+### T6.7 Pack 2 and level pipeline (M)
+**TODO**
+- Goal: BRD "hundreds or thousands of levels".
+- Steps:
+  - [ ] `tool/gen_levels.dart` takes pack id, size and seed range; never regenerates shipped packs (ids are save keys).
+  - [ ] Level select gets pack tabs; pack 2 unlocks after pack 1 level 40.
+  - [ ] Use player data (T7.4 analytics: failure and hint rates) to reorder or retune before shipping.
+
+---
+
+## M7: Monetization and analytics (after core validation, BRD §17)
+
+### T7.1 Ads service with rewarded hints and extra life (M)
+**TODO**
+- Goal: BRD 4.7 rewarded recovery, 4.8 rewarded hints. Guardrails: opt-in only, reward only on completion callback, no interstitials during play, every level beatable without ads (CLAUDE.md §5).
+- Steps:
+  - [ ] Port `AdsService` + `FakeAdsService` from the template plan (T1 in the template); `google_mobile_ads`; Google test IDs in `config/dev.json` only.
+  - [ ] Hint button: when no free hints and not enough coins, offer "Watch ad for a hint".
+  - [ ] Fail dialog: "Watch ad for +1 heart" once per attempt; engine needs `PuzzleSession.reviveWith(lives)` (test).
+  - [ ] Consent: UMP consent form before first ad request.
+- Done when: fake service tests prove reward only on completion; real test ads show on device.
+- Decision needed: owner approves adding ads now or after beta.
+
+### T7.2 Banner placement (S)
+**TODO**
+- Banner on Home and Level select only, never on the game screen. Hidden after "remove ads" purchase.
+- Depends on: T7.1.
+
+### T7.3 Analytics and crash reporting (M)
+**TODO**
+- Goal: BRD §16 metrics.
+- Steps:
+  - [ ] `AnalyticsService` interface + fake; Firebase Analytics implementation (needs a Firebase project; keep prod config such as `config/prod.json` out of git, CLAUDE.md §5).
+  - [ ] Events: `level_start`, `level_win` (stars, moves, mistakes, hints), `level_fail`, `hint_used`, `undo_used`, `daily_win`, `ad_reward`.
+  - [ ] Crashlytics for crash-free sessions.
+  - [ ] Settings: analytics opt-out toggle; privacy text updated.
+- Decision needed: Firebase yes/no.
+
+### T7.4 In-app purchases (L, later)
+**TODO**
+- Remove ads, hint packs, theme packs via Play Billing (`in_app_purchase`). `PurchaseService` + fake; restore purchases; server-side verification decision.
+- Depends on: T7.1, T6.6.
+
+---
+
+## M8: Release (BRD phases 9-10)
+
+### T8.1 Release build setup (S)
+**TODO**
+- Steps:
+  - [ ] Port signing from the template plan: `android/key.properties` (git-ignored), keystore outside the repo, `build.gradle.kts` reads it.
+  - [ ] R8/proguard rules for plugins in use; test `bash scripts/build_release.sh` AAB on device.
+  - [ ] Version bump policy: `pubspec.yaml` version + `AppInfo.version` (test enforces match).
+
+### T8.2 Privacy policy and terms hosting (S)
+**TODO**
+- Static `site/` page + GitHub Pages workflow; Settings links open it (`url_launcher`); text matches actual data use (update after T7.x).
+- Decision needed: domain or github.io URL.
+
+### T8.3 Integration tests and device matrix (M)
+**TODO**
+- `integration_test/` playing levels 1-3 through real taps on the Flame board; run on 3 API levels (min SDK to latest) and 2 screen sizes; log results in `docs/TEST_REPORT.md`.
+
+### T8.4 Store listing (M)
+**TODO**
+- Screenshots generated from golden/integration runs, feature graphic from a `tool/` generator, short and full description, content rating, data safety form.
+
+### T8.5 Internal and closed testing (S, then ongoing)
+**TODO**
+- Upload to Play internal track, then closed beta; collect failure/hint rates; set BRD §16 targets after beta.
+- Depends on: T8.1-T8.4, T5.x done; T7.3 recommended.
+
+---
+
+## M9: Later (excluded from MVP, BRD §14)
+**TODO** (plan each in detail when picked up)
+- [ ] Special and locked arrows (new cell kinds; keep solver monotonic or switch to search, ADR-0003).
+- [ ] Level editor (reuse ASCII format, solver validation before save).
+- [ ] Puzzle sharing (encode grid in a short code or link).
+- [ ] Leaderboards / cloud sync (needs backend or Play Games).
+- [ ] iOS release (icons from T5.4, StoreKit, App Store listing).
+
+---
+
+## Open decisions for the owner
+1. Audio package: `flame_audio` (recommended) or another (T5.2).
+2. Ads: add in MVP or after beta (T7.1); Firebase analytics yes/no (T7.3).
+3. Privacy policy URL (T8.2).
+4. Do stars count in easier difficulty modes (T6.5).
+5. Biggest board allowed on small phones vs 48 dp touch targets (T5.5).
