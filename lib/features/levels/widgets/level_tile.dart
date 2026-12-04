@@ -45,16 +45,25 @@ class LevelTile extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (unlocked)
-              Text(
-                '${level.number}',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+            // Locked tiles keep their number so players can see how far
+            // the path goes.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!unlocked) ...[
+                  Icon(Icons.lock_rounded, size: 14, color: scheme.outline),
+                  const SizedBox(width: 2),
+                ],
+                Text(
+                  '${level.number}',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: unlocked ? null : scheme.outline,
+                  ),
                 ),
-              )
-            else
-              Icon(Icons.lock_rounded, color: scheme.outline),
+              ],
+            ),
             const SizedBox(height: 2),
             Row(
               mainAxisSize: MainAxisSize.min,

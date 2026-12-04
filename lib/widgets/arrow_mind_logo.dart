@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// The brand mark: four direction tiles around a centre, each with the
@@ -33,8 +35,14 @@ class _LogoPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = t * 0.1;
-    // Tiles in a 2x2 grid; each chevron points outward from the centre.
-    const quarterTurns = [3, 0, 2, 1];
+    // Tiles in a 2x2 grid; each chevron points diagonally away from the
+    // centre (TL, TR, BL, BR). The glyph points up at angle 0.
+    const angles = [
+      -math.pi / 4,
+      math.pi / 4,
+      -3 * math.pi / 4,
+      3 * math.pi / 4,
+    ];
     for (var i = 0; i < 4; i++) {
       final dx = (i % 2) * t;
       final dy = (i ~/ 2) * t;
@@ -46,7 +54,7 @@ class _LogoPainter extends CustomPainter {
         )
         ..save()
         ..translate(rect.center.dx, rect.center.dy)
-        ..rotate(quarterTurns[i] * 3.14159265 / 2 - 3.14159265 / 4)
+        ..rotate(angles[i])
         ..drawPath(
           Path()
             ..moveTo(0, t * 0.22)

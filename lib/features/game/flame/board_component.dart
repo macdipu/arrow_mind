@@ -20,7 +20,7 @@ class BoardComponent extends PositionComponent
 
   final BoardPalette palette;
 
-  static const _maxTile = 88.0;
+  static const _maxTile = 112.0;
   static const _margin = 16.0;
 
   final Map<int, ArrowComponent> _arrows = {};

@@ -59,7 +59,14 @@ class GameTopBar extends StatelessWidget {
               else
                 const Tooltip(
                   message: 'Practice: mistakes cost nothing',
-                  child: Icon(Icons.all_inclusive_rounded, size: 28),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.all_inclusive_rounded, size: 24),
+                      SizedBox(width: 4),
+                      Text('Practice'),
+                    ],
+                  ),
                 ),
             ],
           ),

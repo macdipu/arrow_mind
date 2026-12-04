@@ -50,14 +50,23 @@ class _BannerAdViewState extends State<BannerAdView> {
   @override
   Widget build(BuildContext context) {
     final ad = _ad;
-    if (!_loaded || ad == null) return const SizedBox.shrink();
-    return SafeArea(
-      top: false,
-      child: SizedBox(
-        width: ad.size.width.toDouble(),
-        height: ad.size.height.toDouble(),
-        child: AdWidget(ad: ad),
-      ),
+    final loaded = _loaded && ad != null;
+    // Grows in smoothly instead of snapping the centred menu upward; stays
+    // empty when no ad fills, so offline players lose no space.
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      alignment: Alignment.topCenter,
+      child: !loaded
+          ? const SizedBox(width: double.infinity)
+          : SafeArea(
+              top: false,
+              child: SizedBox(
+                width: ad.size.width.toDouble(),
+                height: ad.size.height.toDouble(),
+                child: AdWidget(ad: ad),
+              ),
+            ),
     );
   }
 }
