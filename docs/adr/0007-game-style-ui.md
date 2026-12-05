@@ -19,3 +19,8 @@ The owner asked for boards closer to dense arrow puzzles they had seen and for s
 - Direction is shown by the arrowhead shape only; no colour coding, which also removes the colour-blind risk.
 - All dialogs and menus share the panel and button widgets, so restyling is one place.
 - Hint glow (gold) and error flash (coral) are the only extra colours on the board.
+
+## Addendum: skins (T6.6)
+- Colours that change per skin (gradient, speckle, panel face and edge, text on panels, board ink, dots, walls) live in `SkinColors`, a `ThemeExtension` built into both Material themes. `GameColors` reads it, so widgets need no skin awareness.
+- Brand accents (teal, gold, coral), hint gold and error red stay fixed in every skin, so their meaning never changes.
+- Skins are code-defined colour sets, no downloaded art. Fixed coin prices only.

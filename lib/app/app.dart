@@ -13,6 +13,7 @@ import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
 import 'package:arrow_mind/features/levels/cubit/level_pack_cubit.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
+import 'package:arrow_mind/features/skins/skin.dart';
 import 'package:arrow_mind/features/splash/view/splash_page.dart';
 import 'package:arrow_mind/features/stats/cubit/stats_cubit.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
@@ -68,14 +69,14 @@ class App extends StatelessWidget {
           listenWhen: (a, b) => a.music != b.music || a.sound != b.sound,
           listener: (_, s) =>
               unawaited(audio.configure(music: s.music, sound: s.sound)),
-          child: BlocSelector<SettingsCubit, GameSettings, ThemeChoice>(
-            selector: (s) => s.theme,
-            builder: (context, theme) => MaterialApp(
+          child: BlocSelector<SettingsCubit, GameSettings, (ThemeChoice, Skin)>(
+            selector: (s) => (s.theme, s.skin),
+            builder: (context, look) => MaterialApp(
               title: AppInfo.name,
               debugShowCheckedModeBanner: false,
-              theme: buildTheme(Brightness.light),
-              darkTheme: buildTheme(Brightness.dark),
-              themeMode: switch (theme) {
+              theme: buildTheme(Brightness.light, skin: look.$2),
+              darkTheme: buildTheme(Brightness.dark, skin: look.$2),
+              themeMode: switch (look.$1) {
                 ThemeChoice.system => ThemeMode.system,
                 ThemeChoice.light => ThemeMode.light,
                 ThemeChoice.dark => ThemeMode.dark,

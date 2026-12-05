@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'package:arrow_mind/widgets/game_ui/skin_colors.dart';
+
 /// Colours for one theme (ADR-0002, ADR-0007). Paints are built once per
 /// palette so components never allocate them while rendering.
 ///
@@ -31,25 +33,25 @@ class BoardPalette {
          ..strokeCap = StrokeCap.round
          ..strokeJoin = StrokeJoin.round;
 
+  /// Board colours from a skin (T6.6). Hint and error colours stay the
+  /// same in every skin so their meaning never changes.
+  factory BoardPalette.fromSkin(SkinColors skin, {required bool dark}) =>
+      BoardPalette(
+        ink: skin.ink,
+        dot: skin.dot,
+        wall: skin.wall,
+        wallLine: skin.wallLine,
+        hint: dark ? const Color(0xCCFFC83D) : const Color(0xCCFFB300),
+        error: dark ? const Color(0xFFFF5A6E) : const Color(0xFFE53950),
+      );
+
   /// Soft white ink over the night gradient.
-  factory BoardPalette.dark() => BoardPalette(
-    ink: const Color(0xFFF2F5FF),
-    dot: const Color(0x40C9D6FF),
-    wall: const Color(0xFF3B3F7A),
-    wallLine: const Color(0xFF5C61A8),
-    hint: const Color(0xCCFFC83D),
-    error: const Color(0xFFFF5A6E),
-  );
+  factory BoardPalette.dark() =>
+      BoardPalette.fromSkin(SkinColors.classicDark, dark: true);
 
   /// Deep navy ink over the pale sky gradient.
-  factory BoardPalette.light() => BoardPalette(
-    ink: const Color(0xFF22315C),
-    dot: const Color(0x4022315C),
-    wall: const Color(0xFF8C97B8),
-    wallLine: const Color(0xFFB4BED8),
-    hint: const Color(0xCCFFB300),
-    error: const Color(0xFFE53950),
-  );
+  factory BoardPalette.light() =>
+      BoardPalette.fromSkin(SkinColors.classicLight, dark: false);
 
   /// The board sits on the Flutter background gradient.
   final Color background = const Color(0x00000000);

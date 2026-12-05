@@ -138,7 +138,7 @@ class _GameViewState extends State<GameView> {
     final banner = _level.tutorial != null ? hud.bannerHeight : 0;
     return _game ??= ArrowMindGame(
       gameBloc: context.read<GameBloc>(),
-      palette: dark ? BoardPalette.dark() : BoardPalette.light(),
+      palette: BoardPalette.fromSkin(GameColors.skin(context), dark: dark),
       hudTop: media.padding.top + hud.barHeight + banner + 8,
       hudBottom: media.padding.bottom + hud.controlsHeight + 8,
       reduceMotion: media.disableAnimations,

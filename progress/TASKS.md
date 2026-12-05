@@ -141,11 +141,11 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
   - [x] Stars count in every mode (owner decision): star rules ignore the mode.
 
 ### T6.6 Extra themes (M)
-**TODO**
+**DONE** (2026-12-05)
 - Goal: BRD §6 multiple themes (neon, paper...). Cosmetic, bought with coins.
 - Steps:
-  - [ ] `BoardPalette` per theme + Material seed; `ThemeChoice` becomes a theme id.
-  - [ ] Theme picker with previews; unlock with coins (no gambling mechanics).
+  - [x] `Skin` enum (Classic free; Neon, Paper, Forest 300 coins each), each with light and dark `SkinColors` (a `ThemeExtension`). `BoardPalette.fromSkin`. `ThemeChoice` stays as the light/dark/auto switch; the skin is a separate setting.
+  - [x] Themes page (Settings > Board themes) with previews; fixed price, confirm dialog, no gambling mechanics. Ownership in `PlayerProgress.skins`.
 
 ### T6.7 Pack 2 and level pipeline (M)
 **TODO**

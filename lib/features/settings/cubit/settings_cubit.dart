@@ -1,5 +1,6 @@
 import 'package:arrow_mind/data/models/game_settings.dart';
 import 'package:arrow_mind/data/settings_repository.dart';
+import 'package:arrow_mind/features/skins/skin.dart';
 import 'package:bloc/bloc.dart';
 import 'package:game_engine/game_engine.dart';
 
@@ -18,6 +19,9 @@ class SettingsCubit extends Cubit<GameSettings> {
       _save(state.copyWith(vibration: on));
 
   Future<void> setMode(PlayMode mode) => _save(state.copyWith(mode: mode));
+
+  /// Equips [skin]; the caller checks it is owned.
+  Future<void> setSkin(Skin skin) => _save(state.copyWith(skin: skin));
 
   Future<void> setTheme(ThemeChoice theme) =>
       _save(state.copyWith(theme: theme));

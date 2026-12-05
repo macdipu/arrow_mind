@@ -1,6 +1,7 @@
 import 'package:arrow_mind/app/app_info.dart';
 import 'package:arrow_mind/data/models/game_settings.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
+import 'package:arrow_mind/features/skins/view/skins_page.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/link_service.dart';
 import 'package:arrow_mind/widgets/game_ui/game_button.dart';
@@ -138,6 +139,18 @@ class SettingsPage extends StatelessWidget {
                                   selected: {s.theme},
                                   onSelectionChanged: (v) =>
                                       cubit.setTheme(v.single),
+                                ),
+                              ),
+                            ),
+                            ListTile(
+                              key: const Key('settings_skins'),
+                              leading: const Icon(Icons.brush_rounded),
+                              title: const Text('Board themes'),
+                              subtitle: Text(s.skin.label),
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const SkinsPage(),
                                 ),
                               ),
                             ),

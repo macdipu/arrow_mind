@@ -5,15 +5,18 @@ import 'package:material_ui/material_ui.dart';
 /// Small static drawing of a board, in the same ink style as the game
 /// (ADR-0007). For previews only; not interactive.
 class BoardPreview extends StatelessWidget {
-  const BoardPreview({required this.board, super.key});
+  const BoardPreview({required this.board, this.ink, super.key});
 
   final Board board;
+
+  /// Line colour; defaults to the text colour on panels.
+  final Color? ink;
 
   @override
   Widget build(BuildContext context) => AspectRatio(
     aspectRatio: board.cols / board.rows,
     child: CustomPaint(
-      painter: _PreviewPainter(board, GameColors.onSurface(context)),
+      painter: _PreviewPainter(board, ink ?? GameColors.onSurface(context)),
     ),
   );
 }

@@ -1,5 +1,6 @@
 import 'package:arrow_mind/data/models/player_progress.dart';
 import 'package:arrow_mind/data/progress_repository.dart';
+import 'package:arrow_mind/features/skins/skin.dart';
 import 'package:bloc/bloc.dart';
 import 'package:game_engine/game_engine.dart';
 
@@ -77,6 +78,21 @@ class ProgressCubit extends Cubit<PlayerProgress> {
       return true;
     }
     return false;
+  }
+
+  bool owns(Skin skin) => skin.free || state.skins.contains(skin.name);
+
+  /// Buys [skin] at its listed price. False if already owned or the
+  /// player cannot afford it; nothing is spent then.
+  Future<bool> buySkin(Skin skin) async {
+    if (owns(skin) || state.coins < skin.price) return false;
+    await _save(
+      state.copyWith(
+        coins: state.coins - skin.price,
+        skins: {...state.skins, skin.name},
+      ),
+    );
+    return true;
   }
 
   Future<void> _save(PlayerProgress next) async {

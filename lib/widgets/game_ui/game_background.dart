@@ -11,7 +11,6 @@ class GameBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = GameColors.background(context);
-    final dark = GameColors.isDark(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -21,9 +20,7 @@ class GameBackground extends StatelessWidget {
         ),
       ),
       child: CustomPaint(
-        painter: _SpecklePainter(
-          dark ? const Color(0x1AFFFFFF) : const Color(0x1422315C),
-        ),
+        painter: _SpecklePainter(GameColors.skin(context).speckle),
         child: child,
       ),
     );

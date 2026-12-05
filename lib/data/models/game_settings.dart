@@ -1,3 +1,4 @@
+import 'package:arrow_mind/features/skins/skin.dart';
 import 'package:equatable/equatable.dart';
 import 'package:game_engine/game_engine.dart';
 
@@ -11,6 +12,7 @@ class GameSettings extends Equatable {
     this.vibration = true,
     this.theme = ThemeChoice.system,
     this.mode = PlayMode.normal,
+    this.skin = Skin.classic,
   });
 
   factory GameSettings.fromJson(Map<String, Object?> json) => GameSettings(
@@ -22,6 +24,7 @@ class GameSettings extends Equatable {
       orElse: () => ThemeChoice.system,
     ),
     mode: PlayMode.fromName(json['mode']),
+    skin: Skin.fromName(json['skin']),
   );
 
   final bool music;
@@ -32,18 +35,23 @@ class GameSettings extends Equatable {
   /// Lives and undos for pack and daily levels (T6.5).
   final PlayMode mode;
 
+  /// Equipped look (T6.6); ownership lives in PlayerProgress.
+  final Skin skin;
+
   GameSettings copyWith({
     bool? music,
     bool? sound,
     bool? vibration,
     ThemeChoice? theme,
     PlayMode? mode,
+    Skin? skin,
   }) => GameSettings(
     music: music ?? this.music,
     sound: sound ?? this.sound,
     vibration: vibration ?? this.vibration,
     theme: theme ?? this.theme,
     mode: mode ?? this.mode,
+    skin: skin ?? this.skin,
   );
 
   Map<String, Object?> toJson() => {
@@ -52,8 +60,9 @@ class GameSettings extends Equatable {
     'vibration': vibration,
     'theme': theme.name,
     'mode': mode.name,
+    'skin': skin.name,
   };
 
   @override
-  List<Object?> get props => [music, sound, vibration, theme, mode];
+  List<Object?> get props => [music, sound, vibration, theme, mode, skin];
 }

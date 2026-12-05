@@ -1,3 +1,4 @@
+import 'package:arrow_mind/widgets/game_ui/skin_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Brand colours for the game look (ADR-0007). One place so menus, HUD
@@ -19,17 +20,27 @@ abstract final class GameColors {
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
+  /// The equipped skin's colours (T6.6); classic when none is set.
+  static SkinColors skin(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<SkinColors>() ??
+        (theme.brightness == Brightness.dark
+            ? SkinColors.classicDark
+            : SkinColors.classicLight);
+  }
+
   /// Background gradient for the current theme.
-  static List<Color> background(BuildContext context) => isDark(context)
-      ? const [nightTop, nightBottom]
-      : const [skyTop, skyBottom];
+  static List<Color> background(BuildContext context) {
+    final s = skin(context);
+    return [s.top, s.bottom];
+  }
 
   /// Neutral surface for panels and secondary buttons: (face, edge).
-  static (Color, Color) surface(BuildContext context) => isDark(context)
-      ? (const Color(0xFF3B3F8F), const Color(0xFF23265F))
-      : (Colors.white, const Color(0xFFBFCBE3));
+  static (Color, Color) surface(BuildContext context) {
+    final s = skin(context);
+    return (s.surface, s.surfaceEdge);
+  }
 
   /// Text and icons on [surface].
-  static Color onSurface(BuildContext context) =>
-      isDark(context) ? Colors.white : ink;
+  static Color onSurface(BuildContext context) => skin(context).onSurface;
 }

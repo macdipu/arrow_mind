@@ -8,10 +8,12 @@ import 'package:arrow_mind/data/settings_repository.dart';
 import 'package:arrow_mind/data/stats_repository.dart';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/view/game_page.dart';
+import 'package:arrow_mind/features/skins/skin.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
 import 'package:arrow_mind/services/link_service.dart';
+import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
@@ -180,6 +182,12 @@ void main() {
     await tester.tap(find.byKey(const Key('settings_vibration')));
     await tester.pumpAndSettle();
     expect(store.values['settings.v1'], contains('"vibration":false'));
+    await tester.dragUntilVisible(
+      find.text('Privacy policy'),
+      find.byType(ListView),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Privacy policy'));
     await tester.pumpAndSettle();
     // No browser: the short in-app text, which mentions ads truthfully.
@@ -341,6 +349,64 @@ void main() {
       findsOneWidget,
     );
     expect(SettingsRepository(store).load()!.mode, PlayMode.hard);
+  });
+
+  testWidgets('a theme is bought with coins and recolours the game', (
+    tester,
+  ) async {
+    await ProgressRepository(
+      store,
+    ).save(PlayerProgress(bestStars: const {'t1': 3}, coins: Skin.neon.price));
+    await boot(tester);
+    // Start-up achievement catch-up may pay a few coins first.
+    final start = ProgressRepository(store).load()!.coins;
+    await tester.tap(find.byKey(const Key('home_settings')));
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.byKey(const Key('settings_skins')),
+      find.byType(ListView),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_skins')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('skin_classic_equipped')), findsOneWidget);
+
+    // Cancelling the confirm spends nothing.
+    await tester.tap(find.byKey(const Key('skin_neon_buy')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(ProgressRepository(store).load()!.coins, start);
+
+    await tester.tap(find.byKey(const Key('skin_neon_buy')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('skin_confirm')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('skin_neon_equipped')), findsOneWidget);
+    expect(ProgressRepository(store).load()!.coins, start - Skin.neon.price);
+    expect(SettingsRepository(store).load()!.skin, Skin.neon);
+    final context = tester.element(find.byKey(const Key('skin_neon')));
+    expect(
+      GameColors.skin(context),
+      Skin.neon.colors(Theme.of(context).brightness),
+    );
+
+    // Out of coins: the next theme cannot be bought.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('skin_forest_buy')),
+      200,
+    );
+    await tester.tap(find.byKey(const Key('skin_forest_buy')));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+
+    // Switching back to an owned theme is free.
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('skin_classic_use')));
+    await tester.pumpAndSettle();
+    expect(SettingsRepository(store).load()!.skin, Skin.classic);
   });
 
   testWidgets('daily challenge opens a generated level', (tester) async {

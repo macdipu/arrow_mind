@@ -9,12 +9,14 @@ class PlayerProgress extends Equatable {
     this.freeHints = startingHints,
     this.dailyWins = const {},
     this.achievements = const {},
+    this.skins = const {},
   });
 
   factory PlayerProgress.fromJson(Map<String, Object?> json) {
     final stars = json['bestStars'];
     final daily = json['dailyWins'];
     final achieved = json['achievements'];
+    final skins = json['skins'];
     return PlayerProgress(
       bestStars: {
         if (stars is Map)
@@ -33,6 +35,11 @@ class PlayerProgress extends Equatable {
           for (final id in achieved)
             if (id is String) id,
       },
+      skins: {
+        if (skins is List)
+          for (final id in skins)
+            if (id is String) id,
+      },
     );
   }
 
@@ -49,6 +56,9 @@ class PlayerProgress extends Equatable {
   /// Ids of unlocked achievements (T6.3).
   final Set<String> achievements;
 
+  /// Names of skins bought with coins (T6.6). Free skins are not listed.
+  final Set<String> skins;
+
   bool isCompleted(String levelId) => bestStars.containsKey(levelId);
 
   int starsFor(String levelId) => bestStars[levelId] ?? 0;
@@ -61,12 +71,14 @@ class PlayerProgress extends Equatable {
     int? freeHints,
     Set<String>? dailyWins,
     Set<String>? achievements,
+    Set<String>? skins,
   }) => PlayerProgress(
     bestStars: bestStars ?? this.bestStars,
     coins: coins ?? this.coins,
     freeHints: freeHints ?? this.freeHints,
     dailyWins: dailyWins ?? this.dailyWins,
     achievements: achievements ?? this.achievements,
+    skins: skins ?? this.skins,
   );
 
   Map<String, Object?> toJson() => {
@@ -75,6 +87,7 @@ class PlayerProgress extends Equatable {
     'freeHints': freeHints,
     'dailyWins': dailyWins.toList()..sort(),
     'achievements': achievements.toList()..sort(),
+    'skins': skins.toList()..sort(),
   };
 
   static int _nonNegative(Object? v, int fallback) =>
@@ -87,5 +100,6 @@ class PlayerProgress extends Equatable {
     freeHints,
     dailyWins,
     achievements,
+    skins,
   ];
 }

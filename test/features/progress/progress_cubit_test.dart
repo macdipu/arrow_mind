@@ -3,6 +3,7 @@ import 'package:arrow_mind/data/models/player_progress.dart';
 import 'package:arrow_mind/data/progress_repository.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/progress/progression.dart';
+import 'package:arrow_mind/features/skins/skin.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_engine/game_engine.dart';
@@ -48,6 +49,23 @@ void main() {
     expect(cubit.state.coins, 0);
     expect(cubit.canAffordHint, isFalse);
     expect(await cubit.spendHint(), isFalse);
+  });
+
+  test('skins: fixed price, bought once, never below zero', () async {
+    final cubit = ProgressCubit(repo)
+      ..emit(PlayerProgress(coins: Skin.neon.price + 10));
+    expect(cubit.owns(Skin.classic), isTrue);
+    expect(cubit.owns(Skin.neon), isFalse);
+    expect(await cubit.buySkin(Skin.neon), isTrue);
+    expect(cubit.owns(Skin.neon), isTrue);
+    expect(cubit.state.coins, 10);
+    // Already owned: no second charge.
+    expect(await cubit.buySkin(Skin.neon), isFalse);
+    // Too poor: nothing spent.
+    expect(await cubit.buySkin(Skin.paper), isFalse);
+    expect(cubit.state.coins, 10);
+    expect(repo.load()!.skins, {'neon'});
+    expect(PlayerProgress.fromJson(cubit.state.toJson()), cubit.state);
   });
 
   test('daily win pays once per day', () async {

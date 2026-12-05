@@ -1,10 +1,12 @@
+import 'package:arrow_mind/features/skins/skin.dart';
 import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Material theme behind the game widgets (ADR-0007): seeded from the
 /// brand teal, bold type, backgrounds matching the screen gradients.
-ThemeData buildTheme(Brightness brightness) {
+ThemeData buildTheme(Brightness brightness, {Skin skin = Skin.classic}) {
   final dark = brightness == Brightness.dark;
+  final colors = skin.colors(brightness);
   final scheme = ColorScheme.fromSeed(
     seedColor: GameColors.teal,
     brightness: brightness,
@@ -12,12 +14,11 @@ ThemeData buildTheme(Brightness brightness) {
   );
   final base = ThemeData(colorScheme: scheme, brightness: brightness);
   return base.copyWith(
-    scaffoldBackgroundColor: dark
-        ? GameColors.nightBottom
-        : GameColors.skyBottom,
+    extensions: [colors],
+    scaffoldBackgroundColor: colors.bottom,
     textTheme: base.textTheme.apply(
-      bodyColor: dark ? Colors.white : GameColors.ink,
-      displayColor: dark ? Colors.white : GameColors.ink,
+      bodyColor: colors.onSurface,
+      displayColor: colors.onSurface,
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(

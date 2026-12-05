@@ -42,6 +42,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Drags the top screen's list until [finder] can be tapped. Settings
+  /// is one tall card, so the stock scroll helpers stop too early.
+  Future<void> reveal(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 30 && finder.hitTestable().evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -80));
+      await tester.pumpAndSettle();
+    }
+    expect(finder.hitTestable(), findsOneWidget);
+  }
+
   Future<void> back(WidgetTester tester) async {
     await tester.tap(find.byKey(const Key('screen_back')));
     await tester.pumpAndSettle();
@@ -77,6 +87,11 @@ void main() {
 
         await tester.tap(find.byKey(const Key('home_settings')));
         await tester.pumpAndSettle();
+        await reveal(tester, find.byKey(const Key('settings_skins')));
+        await tester.tap(find.byKey(const Key('settings_skins')));
+        await tester.pumpAndSettle();
+        await reveal(tester, find.byKey(const Key('skin_forest_buy')));
+        await back(tester);
         await tester.scrollUntilVisible(find.text('Privacy policy'), 100);
         await back(tester);
 
