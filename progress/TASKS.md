@@ -196,11 +196,12 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 ## M8: Release (BRD phases 9-10)
 
 ### T8.1 Release build setup (S)
-**TODO**
+**BLOCKED** (owner: upload keystore and real ad ids) — code done 2026-12-05
 - Steps:
-  - [ ] Port signing from the template plan: `android/key.properties` (git-ignored), keystore outside the repo, `build.gradle.kts` reads it.
-  - [ ] R8/proguard rules for plugins in use; test `bash scripts/build_release.sh` AAB on device.
-  - [ ] Version bump policy: `pubspec.yaml` version + `AppInfo.version` (test enforces match).
+  - [x] `build.gradle.kts` reads git-ignored `android/key.properties` (template `key.properties.example`): upload key signing, plus the real AdMob app id. Falls back to debug signing without it.
+  - [x] R8: `proguard-rules.pro` keeps Room databases (WorkManager via the ads SDK crashed the release build at start-up without it). Release APK verified on emulator: start, play, hint, ads.
+  - [x] `build_release.sh` refuses Google test ids and a missing keystore; `docs/RELEASE.md` has the steps and version policy (`pubspec.yaml` + `AppInfo.version`, test enforces match).
+  - [ ] Owner: create the upload keystore and `android/key.properties`, real AdMob ids in `config/prod.json`, then run `bash scripts/build_release.sh` and test the AAB on a device.
 
 ### T8.2 Privacy policy and terms hosting (S)
 **BLOCKED** (owner) — code done 2026-12-05.

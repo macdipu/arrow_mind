@@ -1,0 +1,9 @@
+# Copy to android/key.properties (git-ignored) and fill in. See docs/RELEASE.md.
+# Keep the keystore OUTSIDE the repo and back it up; losing it means losing
+# the upload key (Play App Signing can reset it, with a support request).
+storeFile=C:/Users/you/keys/arrow_mind_upload.jks
+storePassword=change-me
+keyAlias=upload
+keyPassword=change-me
+# Real AdMob app id (ca-app-pub-XXXXXXXXXXXXXXXX~NNNNNNNNNN).
+admobAppId=
