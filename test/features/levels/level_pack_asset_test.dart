@@ -40,7 +40,7 @@ void main() {
   });
 
   test('pack sizes and order of difficulty', () {
-    expect(packs.map((p) => p.levels.length), [80, 60]);
+    expect(packs.map((p) => p.levels.length), [80, 60, 100, 100]);
     for (final p in packs) {
       final bands = p.levels.map((l) => l.difficulty.index).toList();
       for (var i = 1; i < bands.length; i++) {

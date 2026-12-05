@@ -1,3 +1,4 @@
+import 'package:arrow_mind/widgets/game_ui/coin_icon.dart';
 import 'package:arrow_mind/widgets/game_ui/game_button.dart';
 import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:arrow_mind/widgets/game_ui/game_panel.dart';
@@ -80,9 +81,24 @@ class ResultDialog extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            coins > 0 ? '+$coins coins' : 'No new coins',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (coins > 0) ...[
+                const CoinIcon(size: 26),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  coins > 0 ? '+$coins coins' : 'No new coins',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
           ),
           for (final title in achievements) ...[
             const SizedBox(height: 6),

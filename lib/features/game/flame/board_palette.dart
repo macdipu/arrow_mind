@@ -26,6 +26,11 @@ class BoardPalette {
          ..style = PaintingStyle.stroke
          ..strokeCap = StrokeCap.round
          ..strokeJoin = StrokeJoin.round,
+       trayPaint = Paint()..color = const Color(0x2E000000),
+       trayEdgePaint = Paint()
+         ..color = const Color(0x33FFFFFF)
+         ..style = PaintingStyle.stroke
+         ..strokeWidth = 2,
        errorColor = error,
        errorPaint = Paint()
          ..color = error
@@ -59,6 +64,11 @@ class BoardPalette {
   final Paint dotPaint;
   final Paint wallPaint;
   final Paint wallLinePaint;
+
+  /// Recessed tray under the cells, so the board reads as a game board
+  /// rather than lines on a page.
+  final Paint trayPaint;
+  final Paint trayEdgePaint;
   final Color errorColor;
   final Paint hintPaint;
   final Paint errorPaint;

@@ -5,5 +5,13 @@
   {
     "file": "pack_02.json",
     "unlockAfter": "p1-040"
+  },
+  {
+    "file": "pack_03.json",
+    "unlockAfter": "p2-030"
+  },
+  {
+    "file": "pack_04.json",
+    "unlockAfter": "p3-050"
   }
 ]

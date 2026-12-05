@@ -66,6 +66,24 @@ const packs = [
     unlockAfter: 'p1-040',
     plan: {Difficulty.medium: 10, Difficulty.hard: 25, Difficulty.expert: 25},
   ),
+  PackSpec(
+    id: 'pack_03',
+    name: 'Twisted Paths',
+    version: 1,
+    prefix: 'p3',
+    seed: 100000,
+    unlockAfter: 'p2-030',
+    plan: {Difficulty.medium: 20, Difficulty.hard: 40, Difficulty.expert: 40},
+  ),
+  PackSpec(
+    id: 'pack_04',
+    name: 'Master Maze',
+    version: 1,
+    prefix: 'p4',
+    seed: 150000,
+    unlockAfter: 'p3-050',
+    plan: {Difficulty.hard: 30, Difficulty.expert: 70},
+  ),
 ];
 
 /// Generate this many candidates per kept level, then keep an even spread

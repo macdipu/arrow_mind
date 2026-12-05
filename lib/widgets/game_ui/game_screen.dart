@@ -75,7 +75,17 @@ class GameScreen extends StatelessWidget {
                       if (actions.isEmpty)
                         const SizedBox(width: 46)
                       else
-                        ...actions,
+                        // Shrinks rather than overflows with large text.
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: actions,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

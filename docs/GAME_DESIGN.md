@@ -40,7 +40,7 @@ The mode replaces a level's rules when it starts, except tutorials and other no-
 - Rewarded-ad hints come later (opt-in only, reward on completion callback; `CLAUDE.md` §5).
 
 ## Progression
-- One linear pack (`assets/levels/pack_01.json`). Level `n+1` unlocks when level `n` is won. Won levels can be replayed.
+- Four packs: First Steps (80), Deep Knots (60), Twisted Paths (100), Master Maze (100); 340 levels. Inside a pack, level `n+1` unlocks when level `n` is won. A later pack opens once a gate level of the previous pack is won (p1-040, p2-030, p3-050). Won levels can be replayed.
 - Levels 1-6 are handcrafted tutorials, each with one short instruction banner introducing one idea (tap, blocked, order, lives, walls, hints).
 - Later levels come from the seeded generator, picked by difficulty band, solver-validated and de-duplicated (up to rotation and reflection). They are committed as data; the app never generates pack levels at runtime.
 - Daily challenge: generated on device from the date seed (same puzzle for everyone that day), medium band.

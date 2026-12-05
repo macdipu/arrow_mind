@@ -29,6 +29,7 @@ class BoardComponent extends PositionComponent
   final List<WallComponent> _walls = [];
   final List<Offset> _dots = [];
   double _tile = 0;
+  RRect _tray = RRect.zero;
   int _attempt = -1;
   int _feedbackSerial = -1;
   SessionStatus? _status;
@@ -173,6 +174,11 @@ class BoardComponent extends PositionComponent
     );
     size.setValues(board.cols * _tile, board.rows * _tile);
     position.setValues(0, (top - bottom) / 2);
+    final pad = math.min(_tile * 0.3, _margin - 2);
+    _tray = RRect.fromRectAndRadius(
+      Rect.fromLTWH(-pad, -pad, size.x + pad * 2, size.y + pad * 2),
+      Radius.circular(pad + _tile * 0.15),
+    );
     // The camera puts world (0, 0) at the screen centre.
     game.geometry.value = BoardGeometry(
       origin: Offset(
@@ -213,6 +219,9 @@ class BoardComponent extends PositionComponent
 
   @override
   void render(Canvas canvas) {
+    canvas
+      ..drawRRect(_tray, palette.trayPaint)
+      ..drawRRect(_tray, palette.trayEdgePaint);
     final r = _tile * 0.06;
     for (final d in _dots) {
       canvas.drawCircle(d, r, palette.dotPaint);

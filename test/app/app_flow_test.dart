@@ -65,7 +65,7 @@ void main() {
     expect(find.text('Play level 2'), findsOneWidget);
     expect(find.text('1/3'), findsOneWidget);
     // Start-up catches up on achievements already earned: +10 +10.
-    expect(find.text('50'), findsOneWidget);
+    expect(find.text('50 coins'), findsOneWidget);
     expect(ProgressRepository(store).load()!.achievements, {
       'first_clear',
       'perfect_1',
@@ -175,6 +175,8 @@ void main() {
     tester,
   ) async {
     await boot(tester);
+    await tester.ensureVisible(find.byKey(const Key('home_levels')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home_levels')));
     await tester.pumpAndSettle();
     expect(find.text('1'), findsOneWidget);
@@ -435,6 +437,8 @@ void main() {
         .save(const PlayerProgress(bestStars: {'t1': 3}));
     await boot(tester, levels: levels);
     expect(find.text('1/5'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('home_levels')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home_levels')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pack_tab_two')));
@@ -449,6 +453,8 @@ void main() {
         .save(const PlayerProgress(bestStars: {'t1': 3, 't2': 3, 't3': 3}));
     await boot(tester, levels: levels);
     expect(find.text('Play Knots 1'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('home_levels')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home_levels')));
     await tester.pumpAndSettle();
     // Opens on the pack Continue points at.

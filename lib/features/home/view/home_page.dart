@@ -14,6 +14,7 @@ import 'package:arrow_mind/widgets/arrow_mind_logo.dart';
 import 'package:arrow_mind/widgets/game_ui/game_button.dart';
 import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:arrow_mind/widgets/game_ui/game_screen.dart';
+import 'package:arrow_mind/widgets/game_ui/outlined_title.dart';
 import 'package:arrow_mind/widgets/game_ui/round_button.dart';
 import 'package:arrow_mind/widgets/menu_width.dart';
 import 'package:arrow_mind/widgets/stat_chip.dart';
@@ -56,7 +57,7 @@ class HomePage extends StatelessWidget {
           key: const Key('home_profile'),
           tooltip: 'Rewards',
           icon: Icons.emoji_events_rounded,
-          accent: GameColors.goldEdge,
+          accent: GameColors.gold,
           size: 46,
           onPressed: () => Navigator.of(
             context,
@@ -84,24 +85,9 @@ class HomePage extends StatelessWidget {
               children: [
                 const Center(child: ArrowMindLogo(size: 110)),
                 const SizedBox(height: 14),
-                FittedBox(
+                const FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    AppInfo.name,
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 44,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1,
-                      shadows: const [
-                        Shadow(
-                          color: Color(0x40000000),
-                          offset: Offset(0, 3),
-                          blurRadius: 6,
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: OutlinedTitle(AppInfo.name, fontSize: 44),
                 ),
                 Text(
                   AppInfo.tagline,
@@ -190,16 +176,11 @@ class _Stats extends StatelessWidget {
         color: GameColors.gold,
         label: 'Stars',
       ),
-      StatChip(
-        icon: Icons.monetization_on_rounded,
-        value: '${progress.coins}',
-        color: const Color(0xFFFF9F1C),
-        label: 'Coins',
-      ),
+      StatChip.coins(progress.coins),
       StatChip(
         icon: Icons.lightbulb_rounded,
         value: '${progress.freeHints}',
-        color: GameColors.goldEdge,
+        color: GameColors.gold,
         label: 'Free hints',
       ),
     ],

@@ -21,6 +21,7 @@ import 'package:arrow_mind/services/analytics_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
 import 'package:arrow_mind/services/link_service.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -85,6 +86,12 @@ class App extends StatelessWidget {
                 ThemeChoice.light => ThemeMode.light,
                 ThemeChoice.dark => ThemeMode.dark,
               },
+              // Every skin has a saturated background: white status bar.
+              builder: (context, child) =>
+                  AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: SystemUiOverlayStyle.light,
+                    child: child!,
+                  ),
               home: SplashPage(minDuration: splashDuration),
             ),
           ),

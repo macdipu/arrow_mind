@@ -5,6 +5,7 @@ import 'package:arrow_mind/features/levels/view/level_select_page.dart';
 import 'package:arrow_mind/features/levels/widgets/level_tile.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/stats/cubit/stats_cubit.dart';
+import 'package:arrow_mind/widgets/game_ui/coin_icon.dart';
 import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:arrow_mind/widgets/game_ui/game_screen.dart';
 import 'package:arrow_mind/widgets/menu_width.dart';
@@ -46,16 +47,11 @@ class ProfilePage extends StatelessWidget {
               runSpacing: 8,
               alignment: WrapAlignment.center,
               children: [
-                StatChip(
-                  icon: Icons.monetization_on_rounded,
-                  value: '${progress.coins}',
-                  color: const Color(0xFFFF9F1C),
-                  label: 'Coins',
-                ),
+                StatChip.coins(progress.coins),
                 StatChip(
                   icon: Icons.lightbulb_rounded,
                   value: '${progress.freeHints}',
-                  color: GameColors.goldEdge,
+                  color: GameColors.gold,
                   label: 'Free hints',
                 ),
                 StatChip(
@@ -225,15 +221,23 @@ class _AchievementRow extends StatelessWidget {
                     achievement.description,
                     style: TextStyle(color: faded, fontWeight: FontWeight.w600),
                   ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      const CoinIcon(size: 18),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '+${achievement.coins} coins',
+                          style: TextStyle(
+                            color: unlocked ? GameColors.gold : faded,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '+${achievement.coins}',
-              style: TextStyle(
-                color: unlocked ? const Color(0xFFFF9F1C) : faded,
-                fontWeight: FontWeight.w900,
               ),
             ),
           ],

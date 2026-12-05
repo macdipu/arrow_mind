@@ -1,3 +1,4 @@
+import 'package:arrow_mind/widgets/game_ui/coin_icon.dart';
 import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,9 +10,18 @@ class StatChip extends StatelessWidget {
     required this.color,
     this.label,
     super.key,
-  });
+  }) : leading = null;
 
-  final IconData icon;
+  /// The player's coins, with the drawn coin and the word "coins".
+  const StatChip.coins(int coins, {super.key})
+    : icon = null,
+      leading = const CoinIcon(),
+      value = '$coins ${coins == 1 ? 'coin' : 'coins'}',
+      color = GameColors.gold,
+      label = 'Coins';
+
+  final IconData? icon;
+  final Widget? leading;
   final String value;
   final Color color;
 
@@ -34,14 +44,17 @@ class StatChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 22),
+            leading ?? Icon(icon, color: color, size: 22),
             const SizedBox(width: 6),
-            Text(
-              value,
-              style: TextStyle(
-                color: GameColors.onSurface(context),
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
+            Flexible(
+              child: Text(
+                value,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: GameColors.onSurface(context),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
           ],

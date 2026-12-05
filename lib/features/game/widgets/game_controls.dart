@@ -55,7 +55,7 @@ class GameControls extends StatelessWidget {
                 key: const Key('game_hint'),
                 icon: Icons.lightbulb_rounded,
                 label: 'Hint',
-                accent: GameColors.goldEdge,
+                accent: GameColors.gold,
                 badge: _hintBadge(progress),
                 onPressed: state.canHint ? onHint : null,
               ),

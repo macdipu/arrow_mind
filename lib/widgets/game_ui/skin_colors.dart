@@ -32,18 +32,18 @@ class SkinColors extends ThemeExtension<SkinColors> {
     wallLine: Color(0xFF5C61A8),
   );
 
-  /// The original pale sky look.
+  /// Bright blue-violet game sky with white ink (default look).
   static const classicLight = SkinColors(
-    top: Color(0xFFF4F8FF),
-    bottom: Color(0xFFCFE0F7),
-    speckle: Color(0x1422315C),
-    surface: Colors.white,
-    surfaceEdge: Color(0xFFBFCBE3),
-    onSurface: Color(0xFF22315C),
-    ink: Color(0xFF22315C),
-    dot: Color(0x4022315C),
-    wall: Color(0xFF8C97B8),
-    wallLine: Color(0xFFB4BED8),
+    top: Color(0xFF4C8DFF),
+    bottom: Color(0xFF6A3FD6),
+    speckle: Color(0x26FFFFFF),
+    surface: Color(0xFF5468F0),
+    surfaceEdge: Color(0xFF2E3AA6),
+    onSurface: Colors.white,
+    ink: Color(0xFFFFFFFF),
+    dot: Color(0x59FFFFFF),
+    wall: Color(0xFF3A45B0),
+    wallLine: Color(0xFF8E9BFF),
   );
 
   /// Screen gradient, top to bottom.

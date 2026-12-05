@@ -24,3 +24,8 @@ The owner asked for boards closer to dense arrow puzzles they had seen and for s
 - Colours that change per skin (gradient, speckle, panel face and edge, text on panels, board ink, dots, walls) live in `SkinColors`, a `ThemeExtension` built into both Material themes. `GameColors` reads it, so widgets need no skin awareness.
 - Brand accents (teal, gold, coral), hint gold and error red stay fixed in every skin, so their meaning never changes.
 - Skins are code-defined colour sets, no downloaded art. Fixed coin prices only.
+
+## Addendum (2026-12-05): bright game look, drawn coin
+- Owner feedback: the pale sky looked like an app. Every skin's light variant is now a saturated gradient with white text and white board ink. Dark variants stay deeper.
+- The board sits on a recessed translucent tray, and the home title uses white letters with a dark outline.
+- Coins show as a drawn gold coin (`CoinIcon`) and the word "coins", never a currency sign, because coins have no real-money value.

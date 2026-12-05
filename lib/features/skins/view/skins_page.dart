@@ -38,15 +38,7 @@ class SkinsPage extends StatelessWidget {
     final equipped = context.select<SettingsCubit, Skin>((c) => c.state.skin);
     return GameScreen(
       title: 'Themes',
-      actions: [
-        StatChip(
-          key: const Key('skins_coins'),
-          icon: Icons.monetization_on_rounded,
-          value: '${progress.coins}',
-          color: GameColors.gold,
-          label: 'Coins',
-        ),
-      ],
+      actions: [StatChip.coins(progress.coins, key: const Key('skins_coins'))],
       child: MenuWidth(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -163,8 +155,7 @@ class _SkinCard extends StatelessWidget {
                   else
                     GameButton(
                       key: Key('skin_${skin.name}_buy'),
-                      label: '${skin.price}',
-                      icon: Icons.monetization_on_rounded,
+                      label: '${skin.price} coins',
                       kind: GameButtonKind.gold,
                       height: 44,
                       onPressed: affordable ? () => _buy(context) : null,

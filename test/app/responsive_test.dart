@@ -45,7 +45,7 @@ void main() {
   /// Drags the top screen's list until [finder] can be tapped. Settings
   /// is one tall card, so the stock scroll helpers stop too early.
   Future<void> reveal(WidgetTester tester, Finder finder) async {
-    for (var i = 0; i < 30 && finder.hitTestable().evaluate().isEmpty; i++) {
+    for (var i = 0; i < 150 && finder.hitTestable().evaluate().isEmpty; i++) {
       await tester.drag(find.byType(ListView).last, const Offset(0, -80));
       await tester.pumpAndSettle();
     }
@@ -82,7 +82,8 @@ void main() {
 
         await tester.tap(find.byKey(const Key('home_profile')));
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(find.text('Time played'), 200);
+        await tester.pumpAndSettle();
+        await reveal(tester, find.text('Time played'));
         await back(tester);
 
         await tester.tap(find.byKey(const Key('home_settings')));

@@ -35,3 +35,4 @@ Facts and decisions that are not obvious from the code. Architectural ones also 
 ## Open questions
 - Play target age group: BRD audience is "all ages". If under-13 is included, AdMob needs child-directed settings and the policy changes (T8.2).
 - Firebase analytics and Crashlytics: yes or no (T7.3).
+- 2026-12-05: owner asked for a bolder game look, no `$` sign for coins, and more levels. All skins now use saturated gradients with white text (ADR-0007 addendum); coins use the drawn `CoinIcon` plus the word "coins"; packs 3 (Twisted Paths, 100) and 4 (Master Maze, 100) bring the total to 340.
