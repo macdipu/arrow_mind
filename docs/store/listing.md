@@ -14,7 +14,7 @@ Clear the grid one arrow at a time. Plan your moves in a calm logic puzzle.
 ArrowMind is a calm logic puzzle about order. Every arrow on the board flies off the way it points, but only if nothing stands in its path. Tap the arrows in the right order to clear the grid.
 
 Easy to learn, deep to master:
-- 340 hand-tuned levels in four packs, from gentle first steps to tangled expert knots.
+- 340 levels in four packs, from gentle first steps to tangled expert knots.
 - Long snake arrows that wind across the board and block each other.
 - A new daily challenge every day, with streaks to keep.
 - Hints when you are stuck, and undo for second thoughts.
@@ -23,7 +23,7 @@ Easy to learn, deep to master:
 - Plays fully offline. No account needed.
 - Built for every phone size, with screen reader support and a reduce-motion option.
 
-Ads are optional rewards: watch one only if you want an extra hint or a second chance. Every level can be cleared without ads or payment.
+A small banner ad shows on menus, never during play. Rewarded ads are always your choice: watch one only if you want an extra hint or a second chance. Every level can be cleared without ads or payment.
 
 ## Category and tags
 Category: Puzzle. Tags: logic, brain, offline, casual.
