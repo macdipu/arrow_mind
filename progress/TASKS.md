@@ -19,7 +19,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 ## M5: Polish (BRD phase 8)
 
 ### T5.1 Device run and feel tuning (M)
-**TODO**
+**BLOCKED** (owner: feel sign-off on real phones; emulator runs done, see docs/TEST_REPORT.md)
 - Goal: the game feels right on real phones before more features land on top.
 - Steps:
   - [ ] Run on a small (5", 360dp) and a large (6.7") Android device or emulator, debug and `--profile`.
@@ -187,7 +187,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Decision needed: Firebase yes/no.
 
 ### T7.4 In-app purchases (L, later)
-**TODO**
+**BLOCKED** (owner: Play Console products, prices and the server-side verification decision; BRD §17 puts it after core validation)
 - Remove ads, hint packs, theme packs via Play Billing (`in_app_purchase`). `PurchaseService` + fake; restore purchases; server-side verification decision.
 - Depends on: T7.1, T6.6.
 
@@ -226,7 +226,7 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
   - [ ] Owner: check the data safety answers against Google's AdMob guidance, decide target age (T8.2), enter everything in Play Console.
 
 ### T8.5 Internal and closed testing (S, then ongoing)
-**TODO**
+**BLOCKED** (owner: Play Console uploads after T8.1 keystore, T8.2 Pages, T8.4 forms)
 - Upload to Play internal track, then closed beta; collect failure/hint rates; set BRD §16 targets after beta.
 - Depends on: T8.1-T8.4, T5.x done; T7.3 recommended.
 

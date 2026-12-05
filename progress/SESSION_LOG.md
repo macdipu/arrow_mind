@@ -25,3 +25,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-05 02:45 · machine: chowdhury · branch: main@269a315
 - **Summary:** Daily streaks, stats, achievements, rewards screen
 - **Next:** T6.5 difficulty modes, T6.6 themes, T6.7 pack 2
+
+### 2026-12-05 07:30 · machine: chowdhury · branch: main@9b811cc
+- **Summary:** Difficulty modes, themes, pack 2, release setup, integration tests, store assets, analytics events
+- **Next:** Owner: keystore + prod ids, enable Pages, target age, Firebase yes/no, feel sign-off; then T8.5 internal track
