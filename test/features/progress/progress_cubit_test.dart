@@ -1,4 +1,5 @@
 import 'package:arrow_mind/data/key_value_store.dart';
+import 'package:arrow_mind/data/models/level_library.dart';
 import 'package:arrow_mind/data/models/player_progress.dart';
 import 'package:arrow_mind/data/progress_repository.dart';
 import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
@@ -97,7 +98,42 @@ void main() {
       expect(one.isUnlocked(pack, 1), isTrue);
       expect(one.isUnlocked(pack, 2), isFalse);
       expect(one.continueIndex(pack), 1);
-      expect(one.completedCount(pack), 1);
+      expect(one.completedCount(pack.levels), 1);
+    });
+
+    test('a second pack opens at its gate level; continue follows', () {
+      final second = LevelPack(
+        id: 'two',
+        name: 'Two',
+        version: 1,
+        levels: [
+          Level(id: 'u1', number: 1, board: Board.parse(const ['>.'])),
+          Level(id: 'u2', number: 2, board: Board.parse(const ['.<'])),
+        ],
+      );
+      final library = LevelLibrary([pack, second], unlockAfter: {'two': 't2'});
+      expect(library.levels, hasLength(5));
+      expect(library.locate('u2'), (second, 1));
+      expect(library.locate('nope'), isNull);
+      expect(library.gateOf(second)!.id, 't2');
+      expect(library.gateOf(pack), isNull);
+
+      const fresh = PlayerProgress();
+      expect(fresh.isPackUnlocked(library, pack), isTrue);
+      expect(fresh.isPackUnlocked(library, second), isFalse);
+      expect(fresh.continueTarget(library), (pack, 0));
+
+      // Gate cleared: pack two is open, but pack one still comes first.
+      const gate = PlayerProgress(bestStars: {'t1': 3, 't2': 3});
+      expect(gate.isPackUnlocked(library, second), isTrue);
+      expect(gate.continueTarget(library), (pack, 2));
+
+      const packOne = PlayerProgress(bestStars: {'t1': 3, 't2': 3, 't3': 3});
+      expect(packOne.continueTarget(library), (second, 0));
+      const all = PlayerProgress(
+        bestStars: {'t1': 3, 't2': 3, 't3': 3, 'u1': 3, 'u2': 3},
+      );
+      expect(all.continueTarget(library), (second, 1));
     });
 
     test('continue points at the last level when all are done', () {

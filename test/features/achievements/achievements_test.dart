@@ -42,7 +42,7 @@ void main() {
           achievements: already,
         ),
         stats: stats,
-        pack: pack,
+        levels: pack.levels,
       ),
     ))
       a.id,

@@ -1,0 +1,9 @@
+[
+  {
+    "file": "pack_01.json"
+  },
+  {
+    "file": "pack_02.json",
+    "unlockAfter": "p1-040"
+  }
+]

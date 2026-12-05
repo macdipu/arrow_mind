@@ -36,11 +36,11 @@ void main() {
     links = FakeLinkService(result: false);
   });
 
-  Future<void> boot(WidgetTester tester) async {
+  Future<void> boot(WidgetTester tester, {LevelRepository? levels}) async {
     await tester.pumpWidget(
       App(
         store: store,
-        levels: FakeLevelRepository(testPack()),
+        levels: levels ?? FakeLevelRepository(testPack()),
         haptics: haptics,
         audio: audio,
         ads: ads,
@@ -407,6 +407,52 @@ void main() {
     await tester.tap(find.byKey(const Key('skin_classic_use')));
     await tester.pumpAndSettle();
     expect(SettingsRepository(store).load()!.skin, Skin.classic);
+  });
+
+  testWidgets('a second pack opens at its gate; continue moves on', (
+    tester,
+  ) async {
+    final two = LevelPack(
+      id: 'two',
+      name: 'Knots',
+      version: 1,
+      levels: [
+        Level(id: 'u1', number: 1, board: Board.parse(const ['>.'])),
+        Level(id: 'u2', number: 2, board: Board.parse(const ['.<'])),
+      ],
+    );
+    final levels = FakeLevelRepository(
+      testPack(),
+      more: [two],
+      unlockAfter: {'two': 't2'},
+    );
+    await ProgressRepository(store)
+        .save(const PlayerProgress(bestStars: {'t1': 3}));
+    await boot(tester, levels: levels);
+    expect(find.text('1/5'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home_levels')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pack_tab_two')));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear level 2 of Test to open Knots.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('screen_back')));
+    await tester.pumpAndSettle();
+
+    // Clear all of pack one: Continue moves to the new pack.
+    await tester.pumpWidget(const SizedBox());
+    await ProgressRepository(store)
+        .save(const PlayerProgress(bestStars: {'t1': 3, 't2': 3, 't3': 3}));
+    await boot(tester, levels: levels);
+    expect(find.text('Play Knots 1'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home_levels')));
+    await tester.pumpAndSettle();
+    // Opens on the pack Continue points at.
+    expect(find.byKey(const Key('level_tile_two_1')), findsOneWidget);
+    expect(find.byKey(const Key('pack_locked')), findsNothing);
+    await tester.tap(find.byKey(const Key('level_tile_two_1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(gameBloc(tester).state.level!.id, 'u1');
   });
 
   testWidgets('daily challenge opens a generated level', (tester) async {

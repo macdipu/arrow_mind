@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:arrow_mind/data/models/active_game.dart';
+import 'package:arrow_mind/data/models/level_library.dart';
 import 'package:arrow_mind/features/achievements/achievements.dart';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/cubit/active_game_cubit.dart';
@@ -178,13 +179,13 @@ class _GameViewState extends State<GameView> {
   /// Unlocks achievements this win completed and pays their coins (T6.3).
   Future<List<Achievement>> _unlockAchievements(
     ProgressCubit progress,
-    LevelPack? pack,
+    LevelLibrary? library,
   ) async {
-    if (pack == null) return const [];
+    if (library == null) return const [];
     return await unlockEarnedAchievements(
       progress: progress,
       stats: _stats,
-      pack: pack,
+      levels: library.levels,
     );
   }
 

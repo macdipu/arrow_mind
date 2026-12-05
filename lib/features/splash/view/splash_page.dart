@@ -61,7 +61,7 @@ class _SplashPageState extends State<SplashPage> {
     await unlockEarnedAchievements(
       progress: context.read<ProgressCubit>(),
       stats: context.read<StatsCubit>(),
-      pack: context.read<LevelPackCubit>().state!,
+      levels: context.read<LevelPackCubit>().state!.levels,
     );
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(

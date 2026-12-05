@@ -20,12 +20,12 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pack = context.watch<LevelPackCubit>().state!;
+    final levels = context.watch<LevelPackCubit>().state!.levels;
     final progress = context.watch<ProgressCubit>().state;
     final stats = context.watch<StatsCubit>().state;
     final ink = GameColors.onSurface(context);
     final bands = <Difficulty, List<Level>>{};
-    for (final l in pack.levels) {
+    for (final l in levels) {
       (bands[l.difficulty] ??= []).add(l);
     }
     final unlocked = Achievement.all
@@ -60,7 +60,7 @@ class ProfilePage extends StatelessWidget {
                 ),
                 StatChip(
                   icon: Icons.star_rounded,
-                  value: '${progress.totalStars}/${pack.levels.length * 3}',
+                  value: '${progress.totalStars}/${levels.length * 3}',
                   color: GameColors.gold,
                   label: 'Stars',
                 ),

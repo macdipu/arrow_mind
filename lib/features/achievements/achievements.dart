@@ -10,13 +10,13 @@ import 'package:game_engine/game_engine.dart';
 Future<List<Achievement>> unlockEarnedAchievements({
   required ProgressCubit progress,
   required StatsCubit stats,
-  required LevelPack pack,
+  required List<Level> levels,
 }) async {
   final earned = Achievement.newlyEarned(
     AchievementContext(
       progress: progress.state,
       stats: stats.state,
-      pack: pack,
+      levels: levels,
     ),
   );
   await progress.unlockAchievements(
@@ -31,21 +31,20 @@ class AchievementContext {
   const AchievementContext({
     required this.progress,
     required this.stats,
-    required this.pack,
+    required this.levels,
   });
 
   final PlayerProgress progress;
   final PlayerStats stats;
-  final LevelPack pack;
 
-  int get cleared =>
-      pack.levels.where((l) => progress.isCompleted(l.id)).length;
+  /// Every level of every pack (T6.7).
+  final List<Level> levels;
 
-  int get perfect =>
-      pack.levels.where((l) => progress.starsFor(l.id) == 3).length;
+  int get cleared => levels.where((l) => progress.isCompleted(l.id)).length;
 
-  Iterable<Level> band(Difficulty d) =>
-      pack.levels.where((l) => l.difficulty == d);
+  int get perfect => levels.where((l) => progress.starsFor(l.id) == 3).length;
+
+  Iterable<Level> band(Difficulty d) => levels.where((l) => l.difficulty == d);
 
   bool bandCleared(Difficulty d) {
     final levels = band(d);
@@ -116,9 +115,9 @@ class Achievement {
     Achievement(
       id: 'clear_all',
       title: 'Grid master',
-      description: 'Clear every level in the pack.',
+      description: 'Clear every level in every pack.',
       coins: 100,
-      test: (c) => c.cleared == c.pack.levels.length,
+      test: (c) => c.cleared == c.levels.length,
     ),
     Achievement(
       id: 'perfect_1',

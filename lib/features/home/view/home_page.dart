@@ -30,18 +30,24 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pack = context.watch<LevelPackCubit>().state!;
+    final library = context.watch<LevelPackCubit>().state!;
     final progress = context.watch<ProgressCubit>().state;
-    final next = progress.continueIndex(pack);
-    final allDone = progress.completedCount(pack) == pack.levels.length;
+    final allDone =
+        progress.completedCount(library.levels) == library.levels.length;
     final day = today ?? DateTime.now();
     final dailyDone = progress.dailyWins.contains(DailyChallenge.idFor(day));
     final ink = GameColors.onSurface(context);
     final active = context.watch<ActiveGameCubit>().state;
+    // A saved attempt, in any pack, comes before the next new level.
+    final saved = active == null ? null : library.locate(active.levelId);
     final resumable =
-        active != null &&
-        active.matches(pack.levels[next], pack) &&
-        active.resume(pack.levels[next]) != null;
+        saved != null &&
+        active!.matches(saved.$1.levels[saved.$2], saved.$1) &&
+        active.resume(saved.$1.levels[saved.$2]) != null;
+    final (pack, next) = resumable ? saved : progress.continueTarget(library);
+    final where = pack == library.packs.first
+        ? 'level ${next + 1}'
+        : '${pack.name} ${next + 1}';
 
     return GameScreen(
       showBack: false,
@@ -107,17 +113,17 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                _Stats(progress: progress, pack: pack),
+                _Stats(progress: progress, levels: library.levels),
                 const SizedBox(height: 28),
                 GameButton(
                   key: const Key('home_play'),
                   icon: Icons.play_arrow_rounded,
                   height: 68,
                   label: resumable
-                      ? 'Continue level ${next + 1}'
+                      ? 'Continue $where'
                       : allDone
-                      ? 'Replay level ${next + 1}'
-                      : 'Play level ${next + 1}',
+                      ? 'Replay $where'
+                      : 'Play $where',
                   onPressed: () => GamePage.open(
                     context,
                     pack: pack,
@@ -161,10 +167,10 @@ class HomePage extends StatelessWidget {
 }
 
 class _Stats extends StatelessWidget {
-  const _Stats({required this.progress, required this.pack});
+  const _Stats({required this.progress, required this.levels});
 
   final PlayerProgress progress;
-  final LevelPack pack;
+  final List<Level> levels;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -174,7 +180,7 @@ class _Stats extends StatelessWidget {
     children: [
       StatChip(
         icon: Icons.flag_rounded,
-        value: '${progress.completedCount(pack)}/${pack.levels.length}',
+        value: '${progress.completedCount(levels)}/${levels.length}',
         color: GameColors.teal,
         label: 'Levels cleared',
       ),

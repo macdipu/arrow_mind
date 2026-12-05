@@ -148,12 +148,13 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
   - [x] Themes page (Settings > Board themes) with previews; fixed price, confirm dialog, no gambling mechanics. Ownership in `PlayerProgress.skins`.
 
 ### T6.7 Pack 2 and level pipeline (M)
-**TODO**
+**BLOCKED** (last step needs analytics, T7.3 decision) — 2026-12-05
 - Goal: BRD "hundreds or thousands of levels".
 - Steps:
-  - [ ] `tool/level_gen/level_gen.dart` takes pack id, size and seed range; never regenerates shipped packs (ids are save keys).
-  - [ ] Level select gets pack tabs; pack 2 unlocks after pack 1 level 40.
-  - [ ] Use player data (T7.4 analytics: failure and hint rates) to reorder or retune before shipping.
+  - [x] `tool/level_gen/level_gen.dart` builds every `PackSpec` (id, name, version, id prefix, seed range, band plan, gate) and writes `assets/levels/packs.json`. Refuses to overwrite a pack file with different content unless `--force` (ids are save keys). Boards unique across packs.
+  - [x] Pack 2 "Deep Knots": 60 levels (10 medium, 25 hard, 25 expert), opens after `p1-040`.
+  - [x] Level select gets pack tabs (locked tab says what opens it); Home "Continue" follows the first open pack with unfinished levels, and resumes a save from any pack. Stats, profile and achievements count every pack.
+  - [ ] Use player data (analytics: failure and hint rates) to reorder or retune before shipping. Blocked on T7.3 (Firebase yes/no).
 
 ---
 
