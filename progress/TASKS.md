@@ -219,8 +219,11 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
   - [ ] Min SDK and a middle API level: only one AVD here. Owner: install those system images or use real phones, then rerun and log.
 
 ### T8.4 Store listing (M)
-**TODO**
+**BLOCKED** (owner: review drafts, target age) — assets done 2026-12-05
 - Screenshots generated from golden/integration runs, feature graphic from a `tool/` generator, short and full description, content rating, data safety form.
+  - [x] `scripts/store_screenshots.sh` (`flutter drive`, 1080x1920 for Play's 2:1 limit) writes 7 screenshots and the 1024x500 feature graphic into `docs/store/`.
+  - [x] `docs/store/listing.md`: name, short and full description, category, IARC answers draft, data safety draft.
+  - [ ] Owner: check the data safety answers against Google's AdMob guidance, decide target age (T8.2), enter everything in Play Console.
 
 ### T8.5 Internal and closed testing (S, then ongoing)
 **TODO**
