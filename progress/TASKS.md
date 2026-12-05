@@ -177,13 +177,13 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Depends on: T7.1.
 
 ### T7.3 Analytics and crash reporting (M)
-**TODO**
+**BLOCKED** (owner: Firebase yes/no) — provider-free part done 2026-12-05
 - Goal: BRD §16 metrics.
 - Steps:
-  - [ ] `AnalyticsService` interface + fake; Firebase Analytics implementation (needs a Firebase project; keep prod config such as `config/prod.json` out of git, CLAUDE.md §5).
-  - [ ] Events: `level_start`, `level_win` (stars, moves, mistakes, hints), `level_fail`, `hint_used`, `undo_used`, `daily_win`, `ad_reward`.
+  - [x] `AnalyticsService` interface, `NoAnalyticsService` (ships now, sends nothing) and `FakeAnalyticsService`. [ ] Firebase Analytics implementation (needs a Firebase project; keep prod config such as `config/prod.json` out of git, CLAUDE.md §5).
+  - [x] Events: `level_start` (mode), `level_win` (stars, moves, mistakes, hints), `level_fail`, `hint_used`, `undo_used`, `daily_win` (streak), `ad_reward` (hint/revive). Logged from the game page.
   - [ ] Crashlytics for crash-free sessions.
-  - [ ] Settings: analytics opt-out toggle; privacy text updated.
+  - [x] Settings: "Share usage statistics" opt-out, shown only when a backend collects. [ ] Privacy text and data safety form updated when a backend ships.
 - Decision needed: Firebase yes/no.
 
 ### T7.4 In-app purchases (L, later)

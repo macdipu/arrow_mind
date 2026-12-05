@@ -19,6 +19,7 @@ import 'package:arrow_mind/features/progress/cubit/progress_cubit.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
 import 'package:arrow_mind/features/stats/cubit/stats_cubit.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/services/analytics_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
 import 'package:arrow_mind/widgets/game_ui/game_background.dart';
@@ -198,8 +199,20 @@ class _GameViewState extends State<GameView> {
     if (session == null) return;
     if (prev == null || prev.attempt != state.attempt) {
       unawaited(_stats.attemptStarted(_level.id));
-    } else if (session.hintsUsed > (prev.session?.hintsUsed ?? 0)) {
-      unawaited(_stats.hintUsed());
+      _log(
+        AnalyticsEvent.levelStart(
+          _level.id,
+          mode: context.read<SettingsCubit>().state.mode.name,
+        ),
+      );
+    } else {
+      if (session.hintsUsed > (prev.session?.hintsUsed ?? 0)) {
+        unawaited(_stats.hintUsed());
+        _log(AnalyticsEvent.hintUsed(_level.id));
+      }
+      if (session.undosUsed > (prev.session?.undosUsed ?? 0)) {
+        _log(AnalyticsEvent.undoUsed(_level.id));
+      }
     }
     if (state.isPlaying) {
       _playClock.start();
@@ -216,6 +229,13 @@ class _GameViewState extends State<GameView> {
   }
 
   bool get _vibrate => context.read<SettingsCubit>().state.vibration;
+
+  /// Logs only if the player has not opted out (T7.3).
+  void _log(AnalyticsEvent event) {
+    if (context.read<SettingsCubit>().state.analytics) {
+      context.read<AnalyticsService>().log(event);
+    }
+  }
 
   AudioService get _audio => context.read<AudioService>();
 
@@ -257,6 +277,23 @@ class _GameViewState extends State<GameView> {
         final coins = widget.page.isDaily
             ? await progress.recordDailyWin(_level.id)
             : await progress.recordWin(_level.id, stars);
+        _log(
+          AnalyticsEvent.levelWin(
+            _level.id,
+            stars: stars,
+            moves: session.moves,
+            mistakes: session.mistakes,
+            hints: session.hintsUsed,
+          ),
+        );
+        if (DailyChallenge.dayOf(_level.id) case final day?) {
+          _log(
+            AnalyticsEvent.dailyWin(
+              _level.id,
+              streak: progress.dailyStreak(day),
+            ),
+          );
+        }
         final earned = await _unlockAchievements(progress, packs.state);
         // Let the last arrow finish flying before covering the board.
         await Future<void>.delayed(const Duration(milliseconds: 450));
@@ -281,6 +318,7 @@ class _GameViewState extends State<GameView> {
         _onResult(action);
       case SessionStatus.lost:
         unawaited(_stats.attemptLost());
+        _log(AnalyticsEvent.levelFail(_level.id, moves: session.moves));
         _audio.play(Sfx.lose);
         await Future<void>.delayed(const Duration(milliseconds: 350));
         await _showFail();
@@ -300,6 +338,7 @@ class _GameViewState extends State<GameView> {
       if (!mounted) return;
       if (action != ResultAction.revive) return _onResult(action);
       if (await ads.showRewarded()) {
+        _log(AnalyticsEvent.adReward('revive'));
         bloc.add(const ReviveRequested());
         return;
       }
@@ -389,6 +428,7 @@ class _GameViewState extends State<GameView> {
     );
     if (watch != true || !mounted) return;
     if (await context.read<AdsService>().showRewarded()) {
+      _log(AnalyticsEvent.adReward('hint'));
       bloc.add(const HintRequested());
       if (mounted) _audio.play(Sfx.hint);
     } else if (mounted) {

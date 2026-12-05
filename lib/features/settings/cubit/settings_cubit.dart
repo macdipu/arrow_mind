@@ -23,6 +23,9 @@ class SettingsCubit extends Cubit<GameSettings> {
   /// Equips [skin]; the caller checks it is owned.
   Future<void> setSkin(Skin skin) => _save(state.copyWith(skin: skin));
 
+  Future<void> setAnalytics({required bool on}) =>
+      _save(state.copyWith(analytics: on));
+
   Future<void> setTheme(ThemeChoice theme) =>
       _save(state.copyWith(theme: theme));
 

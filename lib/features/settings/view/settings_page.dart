@@ -3,6 +3,7 @@ import 'package:arrow_mind/data/models/game_settings.dart';
 import 'package:arrow_mind/features/settings/cubit/settings_cubit.dart';
 import 'package:arrow_mind/features/skins/view/skins_page.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/services/analytics_service.dart';
 import 'package:arrow_mind/services/link_service.dart';
 import 'package:arrow_mind/widgets/game_ui/game_button.dart';
 import 'package:arrow_mind/widgets/game_ui/game_colors.dart';
@@ -85,6 +86,18 @@ class SettingsPage extends StatelessWidget {
                               value: s.vibration,
                               onChanged: (on) => cubit.setVibration(on: on),
                             ),
+                            if (context.read<AnalyticsService>().collects)
+                              SwitchListTile(
+                                key: const Key('settings_analytics'),
+                                secondary: const Icon(Icons.insights_rounded),
+                                title: const Text('Share usage statistics'),
+                                subtitle: const Text(
+                                  'Anonymous level results that help tune '
+                                  'difficulty. No personal data.',
+                                ),
+                                value: s.analytics,
+                                onChanged: (on) => cubit.setAnalytics(on: on),
+                              ),
                             ListTile(
                               key: const Key('settings_mode'),
                               leading: const Icon(Icons.favorite_rounded),

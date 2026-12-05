@@ -13,6 +13,7 @@ class GameSettings extends Equatable {
     this.theme = ThemeChoice.system,
     this.mode = PlayMode.normal,
     this.skin = Skin.classic,
+    this.analytics = true,
   });
 
   factory GameSettings.fromJson(Map<String, Object?> json) => GameSettings(
@@ -25,6 +26,7 @@ class GameSettings extends Equatable {
     ),
     mode: PlayMode.fromName(json['mode']),
     skin: Skin.fromName(json['skin']),
+    analytics: json['analytics'] != false,
   );
 
   final bool music;
@@ -38,6 +40,10 @@ class GameSettings extends Equatable {
   /// Equipped look (T6.6); ownership lives in PlayerProgress.
   final Skin skin;
 
+  /// Usage statistics allowed (T7.3); only matters when a backend
+  /// collects anything.
+  final bool analytics;
+
   GameSettings copyWith({
     bool? music,
     bool? sound,
@@ -45,6 +51,7 @@ class GameSettings extends Equatable {
     ThemeChoice? theme,
     PlayMode? mode,
     Skin? skin,
+    bool? analytics,
   }) => GameSettings(
     music: music ?? this.music,
     sound: sound ?? this.sound,
@@ -52,6 +59,7 @@ class GameSettings extends Equatable {
     theme: theme ?? this.theme,
     mode: mode ?? this.mode,
     skin: skin ?? this.skin,
+    analytics: analytics ?? this.analytics,
   );
 
   Map<String, Object?> toJson() => {
@@ -61,8 +69,17 @@ class GameSettings extends Equatable {
     'theme': theme.name,
     'mode': mode.name,
     'skin': skin.name,
+    'analytics': analytics,
   };
 
   @override
-  List<Object?> get props => [music, sound, vibration, theme, mode, skin];
+  List<Object?> get props => [
+    music,
+    sound,
+    vibration,
+    theme,
+    mode,
+    skin,
+    analytics,
+  ];
 }

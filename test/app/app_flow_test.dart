@@ -10,6 +10,7 @@ import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/view/game_page.dart';
 import 'package:arrow_mind/features/skins/skin.dart';
 import 'package:arrow_mind/services/ads/ads_service.dart';
+import 'package:arrow_mind/services/analytics_service.dart';
 import 'package:arrow_mind/services/audio_service.dart';
 import 'package:arrow_mind/services/haptics_service.dart';
 import 'package:arrow_mind/services/link_service.dart';
@@ -27,6 +28,7 @@ void main() {
   late FakeAudioService audio;
   late FakeAdsService ads;
   late FakeLinkService links;
+  late FakeAnalyticsService analytics;
 
   setUp(() {
     store = InMemoryKeyValueStore();
@@ -34,6 +36,7 @@ void main() {
     audio = FakeAudioService();
     ads = FakeAdsService();
     links = FakeLinkService(result: false);
+    analytics = FakeAnalyticsService();
   });
 
   Future<void> boot(WidgetTester tester, {LevelRepository? levels}) async {
@@ -45,6 +48,7 @@ void main() {
         audio: audio,
         ads: ads,
         links: links,
+        analytics: analytics,
         splashDuration: Duration.zero,
       ),
     );
@@ -120,6 +124,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Out of hearts'), findsOneWidget);
     expect(haptics.calls, ['mistake', 'mistake', 'mistake']);
+    expect(analytics.names, ['level_start', 'level_fail']);
 
     await tester.tap(find.byKey(const Key('result_replay')));
     await tester.pump();
@@ -453,6 +458,62 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(gameBloc(tester).state.level!.id, 'u1');
+  });
+
+  testWidgets('analytics logs level events unless the player opts out', (
+    tester,
+  ) async {
+    await ProgressRepository(store)
+        .save(const PlayerProgress(bestStars: {'t1': 3}));
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    // t2: arrow 0 is blocked by arrow 1 until arrow 1 leaves.
+    gameBloc(tester)
+      ..add(const ArrowTapped(1))
+      ..add(const UndoRequested())
+      ..add(const ArrowTapped(1))
+      ..add(const ArrowTapped(0));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(analytics.names, ['level_start', 'undo_used', 'level_win']);
+    expect(
+      analytics.events.last,
+      // The undone move still counts as a move.
+      AnalyticsEvent.levelWin('t2', stars: 3, moves: 3, mistakes: 0, hints: 0),
+    );
+    expect(analytics.events.first.params, {'level_id': 't2', 'mode': 'normal'});
+
+    // Opt out in Settings: nothing more is logged.
+    await tester.tap(find.byKey(const Key('result_home')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home_settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_analytics')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('screen_back')));
+    await tester.pumpAndSettle();
+    final before = analytics.events.length;
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    // t3: both arrows are free.
+    gameBloc(tester)
+      ..add(const ArrowTapped(0))
+      ..add(const ArrowTapped(1));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Board cleared!'), findsOneWidget);
+    expect(analytics.events, hasLength(before));
+  });
+
+  testWidgets('no opt-out switch when nothing is collected', (tester) async {
+    analytics = FakeAnalyticsService(collects: false);
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_settings')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings_analytics')), findsNothing);
   });
 
   testWidgets('daily challenge opens a generated level', (tester) async {
