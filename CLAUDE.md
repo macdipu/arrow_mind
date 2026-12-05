@@ -37,6 +37,7 @@ Flutter is managed by fvm. An old Dart at `C:\tools\dart-sdk` may be on PATH and
 | Generate assets | `bash scripts/gen_assets.sh` |
 | Visual regression | `bash scripts/golden.sh` (`--update` to accept changes) |
 | Release AAB | `bash scripts/build_release.sh` |
+| Secrets bundle | `bash scripts/secrets.sh pack\|restore\|list` |
 
 ## 3. Architecture rules (do not break)
 - Game rules, generators, solvers, scoring: **only** in `packages/game_engine`. No Flutter/Flame imports there.
@@ -54,7 +55,7 @@ Flutter is managed by fvm. An old Dart at `C:\tools\dart-sdk` may be on PATH and
 - Every level or goal reachable without ads or payment; ads only make it easier.
 - Rewarded ads always opt-in, reward only on the completion callback. No interstitials during play.
 - No spin wheels, slots, scratch cards or any gambling-like feature. In-game currency has no real-money value.
-- Dev builds use **Google test ad IDs only**. Never commit real ad IDs, keystores, `key.properties` or `config/prod.json`.
+- Dev builds use **Google test ad IDs only**. Never commit real ad IDs, keystores, `key.properties` or `config/prod.json` in plain form; they travel only inside the gpg-encrypted `secrets/secrets.tar.gpg` (`scripts/secrets.sh`).
 
 ## 6. Definition of done (per task)
 - Code follows rules above; `bash scripts/check.sh` passes (format, analyze, tests).
