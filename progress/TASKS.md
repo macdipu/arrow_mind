@@ -212,8 +212,11 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Decided: GitHub Pages (github.io).
 
 ### T8.3 Integration tests and device matrix (M)
-**TODO**
+**BLOCKED** (owner: older API images or devices) — tests done 2026-12-05
 - `integration_test/` playing levels 1-3 through real taps on the Flame board; run on 3 API levels (min SDK to latest) and 2 screen sizes; log results in `docs/TEST_REPORT.md`.
+  - [x] `integration_test/play_test.dart` (levels 1-3 by real taps; blocked tap costs a heart).
+  - [x] API 36 at two screen sizes (1344x2992 and 720x1280): pass. Logged in `docs/TEST_REPORT.md`.
+  - [ ] Min SDK and a middle API level: only one AVD here. Owner: install those system images or use real phones, then rerun and log.
 
 ### T8.4 Store listing (M)
 **TODO**
