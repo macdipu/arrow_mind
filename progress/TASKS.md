@@ -133,11 +133,12 @@ Each task: goal, steps, files, done-when, depends-on. Pick tasks top to bottom u
 - Depends on: T6.2, T6.3.
 
 ### T6.5 Difficulty modes (S)
-**TODO**
+**DONE** (2026-12-05)
 - Goal: BRD §6 Easy/Normal/Hard/Expert modes via `GameRules` presets (lives 5/3/2/1, undo limits).
 - Steps:
-  - [ ] Setting in Settings; applied in `GameStarted` unless the level is a tutorial.
-  - [ ] Stars count in every mode (owner decision).
+  - [x] Engine `PlayMode` (easy 5 hearts/unlimited undo, normal 3/3, hard 2/1, expert 1/0); `rulesFor(level)` keeps tutorial and no-lives rules.
+  - [x] Setting in Settings (chips + help text); applied in `GameStarted` unless the level is a tutorial. A save keeps the rules it started with.
+  - [x] Stars count in every mode (owner decision): star rules ignore the mode.
 
 ### T6.6 Extra themes (M)
 **TODO**

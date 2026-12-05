@@ -1,8 +1,10 @@
 import 'package:arrow_mind/app/app.dart';
 import 'package:arrow_mind/data/key_value_store.dart';
 import 'package:arrow_mind/data/level_repository.dart';
+import 'package:arrow_mind/data/models/game_settings.dart';
 import 'package:arrow_mind/data/models/player_progress.dart';
 import 'package:arrow_mind/data/progress_repository.dart';
+import 'package:arrow_mind/data/settings_repository.dart';
 import 'package:arrow_mind/data/stats_repository.dart';
 import 'package:arrow_mind/features/game/bloc/game_bloc.dart';
 import 'package:arrow_mind/features/game/view/game_page.dart';
@@ -193,10 +195,22 @@ void main() {
     await boot(tester);
     await tester.tap(find.byKey(const Key('home_settings')));
     await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('Terms and conditions'),
+      find.byType(ListView),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Terms and conditions'));
     await tester.pumpAndSettle();
     expect(links.opened.single.toString(), endsWith('/terms.html'));
     expect(find.byType(Dialog), findsNothing);
+    await tester.dragUntilVisible(
+      find.byKey(const Key('settings_ad_privacy')),
+      find.byType(ListView),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings_ad_privacy')));
     await tester.pump();
     expect(ads.privacyShown, 1);
@@ -261,6 +275,72 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Play level 2'), findsOneWidget);
     expect(store.values['active.v1'], 'null');
+  });
+
+  testWidgets('play mode sets hearts; a save keeps its own mode', (
+    tester,
+  ) async {
+    await ProgressRepository(store)
+        .save(const PlayerProgress(bestStars: {'t1': 3}));
+    await SettingsRepository(store)
+        .save(const GameSettings(mode: PlayMode.easy));
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(gameBloc(tester).state.session!.rules, PlayMode.easy.rules);
+    gameBloc(tester).add(const ArrowTapped(0)); // blocked: -1 heart
+    await tester.pump();
+    expect(gameBloc(tester).state.session!.lives, 4);
+
+    // Switching to expert later does not change the saved attempt.
+    await tester.pumpWidget(const SizedBox());
+    await SettingsRepository(store)
+        .save(const GameSettings(mode: PlayMode.expert));
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final session = gameBloc(tester).state.session!;
+    expect(session.rules, PlayMode.easy.rules);
+    expect(session.lives, 4);
+
+    // Replay keeps the mode this level was opened with.
+    gameBloc(tester).add(const RestartRequested());
+    await tester.pump();
+    expect(gameBloc(tester).state.session!.lives, 5);
+  });
+
+  testWidgets('expert mode: one mistake ends the level', (tester) async {
+    await ProgressRepository(store)
+        .save(const PlayerProgress(bestStars: {'t1': 3}));
+    await SettingsRepository(store)
+        .save(const GameSettings(mode: PlayMode.expert));
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    gameBloc(tester).add(const ArrowTapped(0));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Out of hearts'), findsOneWidget);
+  });
+
+  testWidgets('difficulty is chosen in settings', (tester) async {
+    await boot(tester);
+    await tester.tap(find.byKey(const Key('home_settings')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('mode_hard')));
+    await tester.tap(find.byKey(const Key('mode_hard')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        '2 hearts, 1 undo. Stars count in every mode; tutorials stay '
+        'relaxed. Applies to the next level you start.',
+      ),
+      findsOneWidget,
+    );
+    expect(SettingsRepository(store).load()!.mode, PlayMode.hard);
   });
 
   testWidgets('daily challenge opens a generated level', (tester) async {

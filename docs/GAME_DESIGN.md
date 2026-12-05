@@ -19,6 +19,16 @@ Refines `docs/BRD.md` into concrete rules. Engine model and solver: ADR-0003. Lo
 
 Undo puts back the last removed arrow. It does not refund lives (a mistake is not a move, so there is nothing to undo).
 
+## Play modes (`PlayMode`, Settings)
+| Mode | Hearts | Undos |
+|---|---|---|
+| Easy | 5 | unlimited |
+| Normal (default) | 3 | 3 |
+| Hard | 2 | 1 |
+| Expert | 1 | 0 |
+
+The mode replaces a level's rules when it starts, except tutorials and other no-lives levels, which keep their relaxed rules. Stars and coins use the same rules in every mode. A saved attempt and a replay keep the rules the level was opened with.
+
 ## Scoring and rewards
 - Stars: 3 = no mistakes and no hints, 2 = at most 1 mistake, else 1.
 - Coins: 10 per star, paid only for stars above the previous best on that level (replays cannot farm coins).

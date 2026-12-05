@@ -1,6 +1,7 @@
 import 'package:arrow_mind/data/models/game_settings.dart';
 import 'package:arrow_mind/data/settings_repository.dart';
 import 'package:bloc/bloc.dart';
+import 'package:game_engine/game_engine.dart';
 
 class SettingsCubit extends Cubit<GameSettings> {
   SettingsCubit(this._repository) : super(const GameSettings());
@@ -15,6 +16,8 @@ class SettingsCubit extends Cubit<GameSettings> {
 
   Future<void> setVibration({required bool on}) =>
       _save(state.copyWith(vibration: on));
+
+  Future<void> setMode(PlayMode mode) => _save(state.copyWith(mode: mode));
 
   Future<void> setTheme(ThemeChoice theme) =>
       _save(state.copyWith(theme: theme));

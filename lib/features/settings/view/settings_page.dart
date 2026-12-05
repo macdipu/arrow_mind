@@ -9,6 +9,7 @@ import 'package:arrow_mind/widgets/game_ui/game_panel.dart';
 import 'package:arrow_mind/widgets/game_ui/game_screen.dart';
 import 'package:arrow_mind/widgets/menu_width.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game_engine/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Audio, vibration, theme, legal and version (BRD 4.13).
@@ -82,6 +83,37 @@ class SettingsPage extends StatelessWidget {
                               title: const Text('Vibration'),
                               value: s.vibration,
                               onChanged: (on) => cubit.setVibration(on: on),
+                            ),
+                            ListTile(
+                              key: const Key('settings_mode'),
+                              leading: const Icon(Icons.favorite_rounded),
+                              title: const Text('Difficulty'),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: [
+                                        for (final m in PlayMode.values)
+                                          ChoiceChip(
+                                            key: Key('mode_${m.name}'),
+                                            label: Text(_modeName(m)),
+                                            selected: s.mode == m,
+                                            onSelected: (_) => cubit.setMode(m),
+                                          ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      _modeHelp(s.mode),
+                                      key: const Key('settings_mode_help'),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                             ListTile(
                               leading: const Icon(Icons.palette_rounded),
@@ -191,4 +223,24 @@ class SettingsPage extends StatelessWidget {
           ],
         ),
       );
+}
+
+String _modeName(PlayMode m) => switch (m) {
+  PlayMode.easy => 'Easy',
+  PlayMode.normal => 'Normal',
+  PlayMode.hard => 'Hard',
+  PlayMode.expert => 'Expert',
+};
+
+String _modeHelp(PlayMode m) {
+  final r = m.rules;
+  final hearts = '${r.maxLives} ${r.maxLives == 1 ? 'heart' : 'hearts'}';
+  final undos = switch (r.undoLimit) {
+    < 0 => 'unlimited undos',
+    0 => 'no undos',
+    1 => '1 undo',
+    final n => '$n undos',
+  };
+  return '$hearts, $undos. Stars count in every mode; tutorials stay '
+      'relaxed. Applies to the next level you start.';
 }

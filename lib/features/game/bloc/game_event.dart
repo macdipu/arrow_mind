@@ -9,9 +9,12 @@ sealed class GameEvent extends Equatable {
 }
 
 final class GameStarted extends GameEvent {
-  const GameStarted(this.level, {this.saved, this.revived = false});
+  const GameStarted(this.level, {this.rules, this.saved, this.revived = false});
 
   final Level level;
+
+  /// The play mode's rules (T6.5); null keeps the level's own.
+  final GameRules? rules;
 
   /// A resumed attempt (T5.7); null starts fresh.
   final PuzzleSession? saved;
@@ -20,7 +23,7 @@ final class GameStarted extends GameEvent {
   final bool revived;
 
   @override
-  List<Object?> get props => [level, saved, revived];
+  List<Object?> get props => [level, rules, saved, revived];
 }
 
 /// Sent by an arrow component when the player taps it.

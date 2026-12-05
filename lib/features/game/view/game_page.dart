@@ -82,6 +82,7 @@ class GamePage extends StatelessWidget {
       ..add(
         GameStarted(
           level,
+          rules: context.read<SettingsCubit>().state.mode.rulesFor(level),
           saved: saved?.resume(level),
           revived: saved?.revived ?? false,
         ),
@@ -160,6 +161,7 @@ class _GameViewState extends State<GameView> {
             levelId: _level.id,
             packVersion: pack.version,
             session: session.toJson(),
+            rules: session.rules,
             revived: state.revived,
           ),
         ),

@@ -12,6 +12,7 @@ export 'src/level.dart';
 export 'src/level_generator.dart';
 export 'src/level_pack.dart';
 export 'src/move_result.dart';
+export 'src/play_mode.dart';
 export 'src/puzzle_session.dart';
 export 'src/rewards.dart';
 export 'src/seeded_random.dart';
